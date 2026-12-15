@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e5dc">
+  <title>Customer Dashboard — OriLove</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="announcement">FREE SHIPPING ON ORDERS OVER $150 <span>✳</span> WINTER 2026 COLLECTION</div>
+  <div data-site-header></div>
+  <main class="page-wrap">
+    <p class="eyebrow">YOUR ORILOVE STUDIO</p>
+    <h1 class="page-heading">Account center.</h1>
+    <p class="page-lead">A preview of your customer dashboard. Orders, profile details and addresses are not connected to a customer account service yet.</p>
+    <nav class="mt-8 flex flex-wrap gap-3 border-y border-black/15 py-4 text-xs font-semibold tracking-wider" aria-label="Account sections">
+      <a class="text-current" href="#overview">OVERVIEW</a><a class="text-current" href="#orders">ORDERS</a><a class="text-current" href="#profile">PROFILE</a><a class="text-current" href="#addresses">ADDRESSES</a><a class="text-current" href="#reviews">REVIEWS</a><a class="text-current" href="wishlist.html">WISHLIST</a>
+    </nav>
+    <section id="overview" class="grid gap-5 py-10 sm:grid-cols-3">
+      <article class="rounded-2xl bg-[#f5f2eb] p-6"><p class="eyebrow">ORDERS</p><h2 class="mt-4 text-xl font-medium">Your order history</h2><a class="mt-5 inline-block text-xs font-semibold tracking-wider" href="#orders">VIEW ORDERS ↗</a></article>
+      <article class="rounded-2xl bg-[#f5f2eb] p-6"><p class="eyebrow">PROFILE</p><h2 class="mt-4 text-xl font-medium">Your details</h2><a class="mt-5 inline-block text-xs font-semibold tracking-wider" href="#profile">EDIT PROFILE ↗</a></article>
+      <article class="rounded-2xl bg-[#f5f2eb] p-6"><p class="eyebrow">SAVED LAYERS</p><h2 class="mt-4 text-xl font-medium">Your wishlist</h2><a class="mt-5 inline-block text-xs font-semibold tracking-wider" href="wishlist.html">VIEW WISHLIST ↗</a></article>
+    </section>
+    <section id="orders" class="border-t border-black/15 py-10">
+      <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="eyebrow">YOUR PURCHASES</p><h2 class="mt-3 text-3xl font-medium">My orders.</h2></div><a class="text-xs font-semibold tracking-wider" href="help.html#tracking">TRACK AN ORDER ↗</a></div>
+      <div class="mt-6 rounded-xl bg-[#f5f2eb] p-6"><p class="text-sm font-medium">No account orders to show yet.</p><p class="mt-2 text-sm leading-7 text-stone-600">Orders placed through the preview checkout are saved locally and confirmed on the order success page.</p></div>
+    </section>
+    <section id="profile" class="border-t border-black/15 py-10">
+      <p class="eyebrow">YOUR DETAILS</p><h2 class="mt-3 text-3xl font-medium">My profile.</h2>
+      <form class="mt-6 grid max-w-2xl gap-4 sm:grid-cols-2" data-demo-form data-success-message="Profile edits are not saved because customer accounts are not connected.">
+        <label class="grid gap-2 text-xs font-semibold">First name<input class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal" name="firstName" autocomplete="given-name"></label>
+        <label class="grid gap-2 text-xs font-semibold">Last name<input class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal" name="lastName" autocomplete="family-name"></label>
+        <label class="grid gap-2 text-xs font-semibold sm:col-span-2">Email address<input class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal" name="email" type="email" autocomplete="email"></label>
+        <p class="text-sm text-emerald-900 sm:col-span-2" role="status" aria-live="polite"></p>
+        <button class="w-fit rounded-full bg-[#d8ff76] px-6 py-4 text-xs font-semibold tracking-widest" type="submit">SAVE PROFILE</button>
+      </form>
+    </section>
+    <section id="addresses" class="border-t border-black/15 py-10">
+      <p class="eyebrow">DELIVERY DETAILS</p><h2 class="mt-3 text-3xl font-medium">Saved addresses.</h2>
+      <form class="mt-6 grid max-w-2xl gap-4 sm:grid-cols-2" data-demo-form data-success-message="Address changes are not saved because customer accounts are not connected.">
+        <label class="grid gap-2 text-xs font-semibold sm:col-span-2">Street address<input class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal" name="street" autocomplete="street-address"></label>
+        <label class="grid gap-2 text-xs font-semibold">City<input class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal" name="city" autocomplete="address-level2"></label>
+        <label class="grid gap-2 text-xs font-semibold">Postal code<input class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal" name="postal" autocomplete="postal-code"></label>
+        <p class="text-sm text-emerald-900 sm:col-span-2" role="status" aria-live="polite"></p>
+        <button class="w-fit rounded-full border border-black/20 px-6 py-4 text-xs font-semibold tracking-widest" type="submit">SAVE ADDRESS</button>
+      </form>
+    </section>
+    <section id="reviews" class="border-t border-black/15 py-10">
+      <p class="eyebrow">YOUR NOTES</p><h2 class="mt-3 text-3xl font-medium">My reviews.</h2>
+      <p class="mt-4 text-sm leading-7 text-stone-600">Product reviews will appear here after a connected order and review service is available.</p>
+      <a class="text-link inline-block" href="shop.html">EXPLORE THE COLLECTION ↗</a>
+    </section>
+  </main>
+  <div data-site-footer></div>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/script.js"></script>
+</body>
+</html>

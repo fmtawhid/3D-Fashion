@@ -1,0 +1,271 @@
+.hero-copy {
+  top: 11%;
+  padding: 0 16px;
+}
+
+.hero h1 {
+  margin: clamp(12px, 2vw, 22px) 0 12px;
+  font-size: clamp(72px, 15vw, 220px);
+}
+
+.hero-sub {
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+.hero-stage {
+  inset: 36% 0 7%;
+  perspective: none;
+}
+
+.hero-product {
+  width: min(94vw, 1120px);
+  height: 390px;
+  display: flex;
+  align-items: flex-end;
+  filter: none;
+  mix-blend-mode: multiply;
+}
+
+.rack-rail {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  left: 2%;
+  width: 96%;
+  height: 9px;
+  border: 1px solid #5d625c;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f8f6ee, #8b918a 48%, #d8d8cf 100%);
+  box-shadow: 0 4px 7px #242b2633;
+}
+
+.rack-window {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 100%;
+  width: 100%;
+  height: calc(100% - 33px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  perspective: 1000px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+}
+
+.rack-window::-webkit-scrollbar {
+  display: none;
+}
+
+.rack-jackets {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+}
+
+.jacket {
+  position: relative;
+  display: block;
+  flex: 0 0 12.5%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 700px;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jacket:hover,
+.jacket:focus-visible {
+  z-index: 4;
+}
+
+.jacket-flip {
+  position: absolute;
+  inset: -10px 0 0;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 650ms cubic-bezier(.2, .75, .2, 1);
+}
+
+.jacket:hover .jacket-flip,
+.jacket:focus-visible .jacket-flip {
+  transform: rotateY(180deg);
+}
+
+.jacket-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.jacket-face img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+}
+
+.jacket-front {
+  transform: rotateY(180deg);
+}
+
+.jacket:focus-visible {
+  outline: 2px solid #243026;
+  outline-offset: -2px;
+}
+
+.rack-control {
+  position: absolute;
+  z-index: 5;
+  top: 62%;
+  display: flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 4px;
+  border: 1px solid #ffffffa8;
+  border-radius: 50%;
+  background: #f5f2ebd9;
+  color: #171b1a;
+  font: 30px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color 180ms ease, opacity 180ms ease;
+}
+
+.rack-control:hover:not(:disabled) {
+  background: #d8ff76;
+}
+
+.rack-control:disabled {
+  cursor: default;
+  opacity: .4;
+}
+
+.rack-control[hidden] {
+  display: none;
+}
+
+.rack-prev {
+  left: 8px;
+}
+
+.rack-next {
+  right: 8px;
+}
+
+.label-left,
+.label-right {
+  top: 0;
+}
+
+.label-left {
+  left: 4%;
+}
+
+.label-right {
+  right: 4%;
+}
+
+@media (max-width: 700px) {
+  .hero-copy {
+    top: 14%;
+  }
+
+  .hero h1 {
+    font-size: clamp(64px, 21vw, 90px);
+  }
+
+  .hero-stage {
+    inset: 29% 0 8%;
+  }
+
+  .hero-product {
+    width: 98vw;
+    height: 315px;
+  }
+
+  .rack-rail {
+    top: 15px;
+    height: 7px;
+  }
+
+  .rack-window {
+    height: calc(100% - 22px);
+  }
+
+  .rack-control {
+    width: 34px;
+    height: 34px;
+    font-size: 25px;
+  }
+
+  .label-left {
+    left: 3%;
+  }
+
+  .label-right {
+    right: 3%;
+  }
+}
+
+@media (max-width: 1199px) {
+  .jacket {
+    flex-basis: 14.285714%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .jacket {
+    flex-basis: 16.666667%;
+  }
+}
+
+@media (max-width: 899px) {
+  .jacket {
+    flex-basis: 20%;
+  }
+}
+
+@media (max-width: 767px) {
+  .jacket {
+    flex-basis: 25%;
+  }
+}
+
+@media (max-width: 599px) {
+  .jacket {
+    flex-basis: 33.333333%;
+  }
+}
+
+@media (max-width: 419px) {
+  .jacket {
+    flex-basis: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jacket-flip {
+    transition-duration: 1ms;
+  }
+}

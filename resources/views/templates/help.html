@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e5dc">
+  <title>Help & FAQs — OriLove</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="announcement">FREE SHIPPING ON ORDERS OVER $150 <span>✳</span> WINTER 2026 COLLECTION</div>
+  <div data-site-header></div>
+  <main class="page-wrap">
+    <p class="eyebrow">HELP &amp; SUPPORT</p>
+    <h1 class="page-heading">Good to know.</h1>
+    <div class="mt-10 grid gap-14 lg:grid-cols-[1fr_320px]">
+      <div>
+        <section id="faq" class="grid gap-3">
+          <h2 class="mb-3 text-2xl font-medium">Frequently asked questions</h2>
+          <details class="border-b border-black/15 py-4"><summary class="cursor-pointer text-sm font-semibold">How do I choose my size?</summary><p class="mt-3 max-w-2xl text-sm leading-7 text-stone-600">Choose your usual outerwear size for a comfortable everyday fit. If you plan to layer heavily, consider sizing up.</p></details>
+          <details class="border-b border-black/15 py-4"><summary class="cursor-pointer text-sm font-semibold">When will my order ship?</summary><p class="mt-3 max-w-2xl text-sm leading-7 text-stone-600">Orders are usually prepared within two business days. Delivery timing depends on destination and carrier.</p></details>
+          <details class="border-b border-black/15 py-4"><summary class="cursor-pointer text-sm font-semibold">Can I return or exchange a jacket?</summary><p class="mt-3 max-w-2xl text-sm leading-7 text-stone-600">Unworn items can be returned within 30 days. Contact us with your order number to get started.</p></details>
+          <details class="border-b border-black/15 py-4"><summary class="cursor-pointer text-sm font-semibold">How should I care for my puffer?</summary><p class="mt-3 max-w-2xl text-sm leading-7 text-stone-600">Follow the care label inside your jacket. Close zippers before cleaning and allow the piece to dry fully before storing.</p></details>
+        </section>
+        <section id="shipping" class="mt-16 border-t border-black/15 pt-8">
+          <p class="eyebrow">DELIVERY</p><h2 class="mt-3 text-2xl font-medium">Shipping information</h2>
+          <p class="mt-4 max-w-2xl text-sm leading-7 text-stone-600">Standard delivery is calculated at checkout. Orders over $150 qualify for free standard shipping. This preview uses sample order details and does not create a carrier shipment.</p>
+        </section>
+        <section id="returns" class="mt-12 border-t border-black/15 pt-8">
+          <p class="eyebrow">EASY DOES IT</p><h2 class="mt-3 text-2xl font-medium">Returns &amp; exchanges</h2>
+          <p class="mt-4 max-w-2xl text-sm leading-7 text-stone-600">We accept returns of unworn items within 30 days of delivery. Keep your order confirmation and contact our team to arrange a return. Return processing is not connected in this preview.</p>
+          <a class="text-link inline-block" href="policies.html#returns">READ THE RETURN POLICY ↗</a>
+        </section>
+      </div>
+      <aside class="h-fit rounded-2xl bg-[#f5f2eb] p-6 sm:p-8" id="tracking">
+        <p class="eyebrow">ORDER UPDATES</p><h2 class="mt-3 text-2xl font-medium">Track an order.</h2>
+        <p class="mt-3 text-sm leading-7 text-stone-600">Enter the order number from your local checkout confirmation.</p>
+        <form id="track-form" class="mt-6 grid gap-3">
+          <label class="sr-only" for="track-number">Order number</label><input class="border border-black/15 bg-transparent px-4 py-3 text-sm" id="track-number" name="order" placeholder="PF-12345678" required>
+          <button class="rounded-full bg-[#d8ff76] px-5 py-4 text-xs font-semibold tracking-widest" type="submit">CHECK ORDER ↗</button>
+          <p id="track-status" class="text-sm text-stone-600" role="status" aria-live="polite"></p>
+        </form>
+        <a class="mt-5 inline-block text-xs text-stone-600" href="contact.html">Need more help? Contact us ↗</a>
+      </aside>
+    </div>
+  </main>
+  <div data-site-footer></div>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/script.js"></script>
+</body>
+</html>
