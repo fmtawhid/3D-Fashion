@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -41,6 +43,38 @@ class ProfileTest extends TestCase
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_customers_and_admins_can_upload_and_replace_their_profile_image(): void
+    {
+        Storage::fake('public');
+
+        foreach (['user', 'admin'] as $role) {
+            $user = User::factory()->create(['role' => $role]);
+
+            $this->actingAs($user)
+                ->patch('/profile', [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'image' => UploadedFile::fake()->image("{$role}-profile.jpg"),
+                ])
+                ->assertSessionHasNoErrors();
+
+            $firstImagePath = $user->refresh()->image;
+            $this->assertNotNull($firstImagePath);
+            Storage::disk('public')->assertExists($firstImagePath);
+
+            $this->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'image' => UploadedFile::fake()->image("{$role}-replacement.jpg"),
+            ])->assertSessionHasNoErrors();
+
+            $newImagePath = $user->refresh()->image;
+            $this->assertNotSame($firstImagePath, $newImagePath);
+            Storage::disk('public')->assertMissing($firstImagePath);
+            Storage::disk('public')->assertExists($newImagePath);
+        }
     }
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void

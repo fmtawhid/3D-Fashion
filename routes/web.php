@@ -1,16 +1,25 @@
 <?php
 
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'index'])->name('home');
 Route::get('/shop', [PageController::class, 'shop'])->name('shop');
+Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/account', [PageController::class, 'account'])->name('account');
-Route::get('/cart', [PageController::class, 'cart'])->name('cart');
-Route::get('/checkout', [PageController::class, 'checkout'])->name('checkout');
+Route::get('/cart', [CartController::class, 'index'])->name('cart');
+Route::post('/cart/items/{product}', [CartController::class, 'add'])->name('cart.items.store');
+Route::patch('/cart/items/{itemKey}', [CartController::class, 'update'])->name('cart.items.update');
+Route::delete('/cart/items/{itemKey}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('/orders/confirmation/{token}', [CheckoutController::class, 'confirmation'])->name('orders.confirmation');
 Route::get('/wishlist', [PageController::class, 'wishlist'])->name('wishlist');
 
 Route::get('/dashboard', function () {
@@ -22,10 +31,6 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::view('/admin/dashboard', 'admin.dashboard')
-        ->middleware('admin')
-        ->name('admin.dashboard');
-
     Route::view('/user/dashboard', 'user.dashboard')
         ->middleware('user')
         ->name('user.dashboard');
@@ -36,5 +41,6 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+require __DIR__.'/admin.php';
 
 Route::fallback([PageController::class, 'notFound'])->name('not-found');

@@ -36,7 +36,7 @@
         <i class="fa-solid fa-user fa-icon" aria-hidden="true"></i><span class="nav-action-label">Account</span>
       </a>
       <a class="nav-action" href="{{ route('cart') }}" aria-label="Shopping bag">
-        <i class="fa-solid fa-bag-shopping fa-icon" aria-hidden="true"></i><span class="nav-action-label">Bag</span><span id="bag-count">0</span>
+        <i class="fa-solid fa-bag-shopping fa-icon" aria-hidden="true"></i><span class="nav-action-label">Bag</span><span>{{ collect(session('cart', []))->sum('quantity') }}</span>
       </a>
       <button class="menu-btn" type="button" aria-label="Open menu" aria-controls="primary-navigation" aria-expanded="false">
         <i class="fa-solid fa-bars fa-icon" aria-hidden="true"></i>

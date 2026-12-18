@@ -1,0 +1,231 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use App\Models\Warehouse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class OrderService
+{
+    public function __construct(private InventoryService $inventory) {}
+
+    /**
+     * @param  array<int, array{product_id: int, quantity: int, options?: array<string, mixed>}>  $items
+     * @param  array<string, mixed>  $customer
+     */
+    public function createOnline(array $customer, array $items, ?User $user): Order
+    {
+        return DB::transaction(function () use ($customer, $items, $user): Order {
+            $warehouse = Warehouse::query()
+                ->where('is_default', true)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $orderItems = $this->loadOrderItems($items);
+            $subtotal = array_sum(array_column($orderItems, 'line_total_cents'));
+            $shipping = $subtotal >= 15000 || $subtotal === 0 ? 0 : 1200;
+
+            $order = Order::query()->create([
+                'user_id' => $user?->id,
+                'warehouse_id' => $warehouse->id,
+                'order_number' => 'OL-'.Str::upper((string) Str::ulid()),
+                'confirmation_token' => Str::uuid()->toString(),
+                'channel' => 'online',
+                'status' => 'pending',
+                'payment_method' => 'cod',
+                'payment_status' => 'pending',
+                'customer_name' => $customer['customer_name'],
+                'customer_email' => $customer['customer_email'],
+                'customer_phone' => $customer['customer_phone'],
+                'shipping_address' => $customer['shipping_address'],
+                'shipping_city' => $customer['shipping_city'],
+                'shipping_postal_code' => $customer['shipping_postal_code'],
+                'shipping_country' => $customer['shipping_country'],
+                'subtotal' => $this->amount($subtotal),
+                'discount' => '0.00',
+                'tax' => '0.00',
+                'shipping' => $this->amount($shipping),
+                'total' => $this->amount($subtotal + $shipping),
+                'notes' => $customer['notes'] ?? null,
+            ]);
+
+            $this->saveOrderItems($order, $warehouse, $orderItems, $user);
+
+            return $order;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function createPos(array $data, User $cashier): Order
+    {
+        return DB::transaction(function () use ($data, $cashier): Order {
+            $warehouse = Warehouse::query()->lockForUpdate()->findOrFail($data['warehouse_id']);
+            $orderItems = $this->loadOrderItems($data['items']);
+            $subtotal = array_sum(array_column($orderItems, 'line_total_cents'));
+            $discount = $this->cents($data['discount_amount'] ?? 0);
+
+            if ($discount > $subtotal) {
+                throw ValidationException::withMessages([
+                    'discount_amount' => 'Discount cannot exceed the order subtotal.',
+                ]);
+            }
+
+            $taxRate = (float) ($data['tax_rate'] ?? 0);
+            $tax = (int) round(($subtotal - $discount) * $taxRate / 100);
+            $total = $subtotal - $discount + $tax;
+            $customer = isset($data['customer_user_id'])
+                ? User::query()->where('role', 'user')->findOrFail($data['customer_user_id'])
+                : null;
+
+            $order = Order::query()->create([
+                'user_id' => $customer?->id,
+                'warehouse_id' => $warehouse->id,
+                'created_by' => $cashier->id,
+                'order_number' => 'OL-'.Str::upper((string) Str::ulid()),
+                'confirmation_token' => Str::uuid()->toString(),
+                'channel' => 'pos',
+                'status' => 'confirmed',
+                'payment_method' => $data['payment_method'],
+                'payment_status' => 'paid',
+                'customer_name' => $data['customer_name'] ?? $customer?->name ?? 'Walk-in Customer',
+                'customer_email' => $data['customer_email'] ?? $customer?->email ?? 'walkin@orilove.local',
+                'customer_phone' => $data['customer_phone'] ?? null,
+                'shipping_address' => 'In-store sale',
+                'shipping_city' => 'In-store',
+                'shipping_postal_code' => '-',
+                'shipping_country' => 'Bangladesh',
+                'subtotal' => $this->amount($subtotal),
+                'discount' => $this->amount($discount),
+                'tax' => $this->amount($tax),
+                'shipping' => '0.00',
+                'total' => $this->amount($total),
+                'notes' => $data['notes'] ?? null,
+            ]);
+
+            $this->saveOrderItems($order, $warehouse, $orderItems, $cashier);
+
+            return $order;
+        });
+    }
+
+    public function updateStatus(Order $order, string $status, User $user): Order
+    {
+        return DB::transaction(function () use ($order, $status, $user): Order {
+            $lockedOrder = Order::query()
+                ->with(['items.product', 'warehouse'])
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            if (! in_array($status, ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'], true)) {
+                throw ValidationException::withMessages(['status' => 'Choose a valid order status.']);
+            }
+
+            if (in_array($lockedOrder->status, ['delivered', 'cancelled'], true) && $lockedOrder->status !== $status) {
+                throw ValidationException::withMessages([
+                    'status' => 'Delivered or cancelled orders cannot be changed.',
+                ]);
+            }
+
+            if ($lockedOrder->status === $status) {
+                return $lockedOrder;
+            }
+
+            if ($status === 'cancelled') {
+                foreach ($lockedOrder->items as $item) {
+                    $this->inventory->increase(
+                        $item->product,
+                        $lockedOrder->warehouse,
+                        $item->quantity,
+                        'return',
+                        $lockedOrder,
+                        $user,
+                        'Stock returned after order cancellation.',
+                    );
+                }
+            }
+
+            $lockedOrder->update(['status' => $status]);
+
+            return $lockedOrder;
+        });
+    }
+
+    /**
+     * @param  array<int, array{product_id: int, quantity: int, options?: array<string, mixed>}>  $items
+     * @return array<int, array{product: Product, quantity: int, options: array<string, mixed>, unit_price_cents: int, line_total_cents: int}>
+     */
+    private function loadOrderItems(array $items): array
+    {
+        $normalized = collect($items)
+            ->map(fn (array $item): array => [
+                'product_id' => (int) $item['product_id'],
+                'quantity' => (int) $item['quantity'],
+                'options' => (array) ($item['options'] ?? []),
+            ])
+            ->sortBy('product_id')
+            ->values();
+
+        return $normalized->map(function (array $item): array {
+            $product = Product::query()->lockForUpdate()->findOrFail($item['product_id']);
+
+            if ($product->status !== 'active') {
+                throw ValidationException::withMessages([
+                    'items' => "{$product->name} is not available for sale.",
+                ]);
+            }
+
+            $unitPrice = $this->cents($product->currentPrice());
+
+            return [
+                'product' => $product,
+                'quantity' => $item['quantity'],
+                'options' => $item['options'],
+                'unit_price_cents' => $unitPrice,
+                'line_total_cents' => $unitPrice * $item['quantity'],
+            ];
+        })->all();
+    }
+
+    /**
+     * @param  array<int, array{product: Product, quantity: int, options: array<string, mixed>, unit_price_cents: int, line_total_cents: int}>  $orderItems
+     */
+    private function saveOrderItems(Order $order, Warehouse $warehouse, array $orderItems, ?User $user): void
+    {
+        foreach ($orderItems as $item) {
+            $this->inventory->decrease(
+                $item['product'],
+                $warehouse,
+                $item['quantity'],
+                'sale',
+                $order,
+                $user,
+            );
+
+            $order->items()->create([
+                'product_id' => $item['product']->id,
+                'product_name' => $item['product']->name,
+                'product_sku' => $item['product']->sku,
+                'quantity' => $item['quantity'],
+                'unit_price' => $this->amount($item['unit_price_cents']),
+                'line_total' => $this->amount($item['line_total_cents']),
+                'options' => $item['options'],
+            ]);
+        }
+    }
+
+    private function cents(string|int|float|null $amount): int
+    {
+        return (int) round((float) $amount * 100);
+    }
+
+    private function amount(int $cents): string
+    {
+        return number_format($cents / 100, 2, '.', '');
+    }
+}

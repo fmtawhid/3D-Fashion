@@ -1,0 +1,43 @@
+@extends('layouts.admin-master')
+@section('title', 'Products')
+@section('content')
+  <div class="px-5 pb-10 pt-7 md:px-8 xl:px-10">
+    <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div><h1 class="text-[27px] font-bold tracking-tight">Products</h1><p class="mt-1 text-[15px] text-[#85868d]">Catalog, pricing, and product availability.</p></div>
+      <a href="{{ route('admin.products.create') }}" class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white">Add product</a>
+    </div>
+    @if (session('success'))<p role="status" class="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</p>@endif
+    @if (session('error'))<p role="alert" class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('error') }}</p>@endif
+    <section class="overflow-hidden rounded-xl border border-[#e8e8eb] bg-white shadow-soft">
+      @if ($products->isEmpty())
+        <p class="px-5 py-14 text-center text-sm text-[#85868d]">No products yet. Add your first product to start building the catalog.</p>
+      @else
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[780px] text-left text-sm">
+            <thead class="bg-[#fafafa] text-xs font-bold uppercase tracking-wider text-[#85868d]"><tr><th class="px-5 py-3">Product</th><th class="px-5 py-3">Category</th><th class="px-5 py-3">SKU</th><th class="px-5 py-3">Price</th><th class="px-5 py-3">Stock</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Actions</th></tr></thead>
+            <tbody class="divide-y divide-[#f0f0f2]">
+              @foreach ($products as $product)
+                @php($image = $product->images->first())
+                <tr>
+                  <td class="px-5 py-4">
+                    <div class="flex items-center gap-3">
+                      @if ($image)<img class="h-11 w-11 rounded-lg object-cover" src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="">@endif
+                      <a class="font-semibold text-[#34353a] underline-offset-4 hover:underline" href="{{ route('admin.products.show', $product) }}">{{ $product->name }}</a>
+                    </div>
+                  </td>
+                  <td class="px-5 py-4 text-[#686970]">{{ $product->category?->title ?? 'Uncategorized' }}</td>
+                  <td class="px-5 py-4 text-[#686970]">{{ $product->sku }}</td>
+                  <td class="px-5 py-4">${{ number_format((float) $product->currentPrice(), 2) }}</td>
+                  <td class="px-5 py-4">{{ $product->stock_quantity }}</td>
+                  <td class="px-5 py-4 capitalize">{{ $product->status }}</td>
+                  <td class="px-5 py-4 text-right"><a class="font-semibold underline" href="{{ route('admin.products.edit', $product) }}">Edit</a></td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+        <div class="border-t border-[#f0f0f2] px-5 py-4">{{ $products->links() }}</div>
+      @endif
+    </section>
+  </div>
+@endsection

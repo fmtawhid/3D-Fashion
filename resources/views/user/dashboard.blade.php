@@ -24,6 +24,12 @@
                 <a class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/25 px-6 text-xs font-semibold uppercase tracking-[.12em] text-white transition hover:border-white/60 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/70" href="{{ route('profile.edit') }}">
                     Edit profile
                 </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="inline-flex min-h-12 items-center justify-center rounded-full border border-[#e7a69d]/50 px-6 text-xs font-semibold uppercase tracking-[.12em] text-[#f5b5aa] transition hover:border-[#9a4032] hover:bg-[#9a4032] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#e7a69d]/60" type="submit">
+                        Log out
+                    </button>
+                </form>
             </div>
         </section>
 

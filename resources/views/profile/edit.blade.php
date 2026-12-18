@@ -15,9 +15,13 @@
 
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(230px,.7fr)_minmax(0,1.8fr)]">
             <aside class="rounded-2xl bg-[#171b1a] p-6 text-[#f5f2eb] sm:p-8">
-                <span class="grid h-12 w-12 place-items-center rounded-full bg-[#d8ff76] text-[#171b1a]" aria-hidden="true">
-                    <i class="fa-solid fa-user fa-icon"></i>
-                </span>
+                @if ($user->image)
+                    <img src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($user->image) }}" alt="{{ $user->name }}" class="h-12 w-12 rounded-full object-cover">
+                @else
+                    <span class="grid h-12 w-12 place-items-center rounded-full bg-[#d8ff76] text-[#171b1a]" aria-hidden="true">
+                        <i class="fa-solid fa-user fa-icon"></i>
+                    </span>
+                @endif
                 <p class="mt-6 text-[10px] font-semibold uppercase tracking-[.2em] text-[#d8ff76]">Account overview</p>
                 <h2 class="mt-2 break-words text-xl font-medium">{{ $user->name }}</h2>
                 <p class="mt-2 break-all text-sm text-[#c5cbc4]">{{ $user->email }}</p>

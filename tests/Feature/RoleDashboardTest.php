@@ -25,10 +25,13 @@ class RoleDashboardTest extends TestCase
     {
         $this->seed();
 
+        $this->get(route('user.dashboard'))
+            ->assertRedirect(route('login'));
+
         $this->post('/login', [
             'email' => 'admin@orilove.test',
             'password' => 'password',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('admin.dashboard'));
 
         $this->get(route('dashboard'))
             ->assertRedirect(route('admin.dashboard'));
@@ -42,7 +45,7 @@ class RoleDashboardTest extends TestCase
         $this->post('/login', [
             'email' => 'user@orilove.test',
             'password' => 'password',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('user.dashboard'));
 
         $this->get(route('dashboard'))
             ->assertRedirect(route('user.dashboard'));

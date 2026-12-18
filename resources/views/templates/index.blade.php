@@ -91,21 +91,40 @@
     </section>
 
     <section class="collection" id="collection">
-      <div class="section-head"><div><p class="eyebrow">NEW ARRIVALS / 2026</p><h2>Find your <em>forecast.</em></h2></div><p>Four forms. One feeling.<br>Choose your layer.</p></div>
-      <div class="product-grid">
-        <article class="product-card" data-color="cream">
-          <div class="product-photo photo-cream"><span class="product-tag">BESTSELLER</span><button class="wishlist-toggle" type="button" aria-label="Add The Cloud to wishlist" aria-pressed="false" data-wishlist-toggle="cloud">♡</button><a href="product.html?id=cloud"><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=900&q=85" alt="Cloud cream puffer jacket"></a><button class="quick-add" data-add-to-cart="cloud">QUICK ADD +</button></div>
-          <div class="product-meta"><div><h3><a href="product.html?id=cloud">The Cloud</a></h3><p>Oat / Recycled down</p></div><b>$189</b></div>
-        </article>
-        <article class="product-card" data-color="blue">
-          <div class="product-photo photo-blue"><span class="product-tag">NEW COLOR</span><button class="wishlist-toggle" type="button" aria-label="Add The Alpine to wishlist" aria-pressed="false" data-wishlist-toggle="alpine">♡</button><a href="product.html?id=alpine"><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=900&q=85" alt="Blue puffer jacket"></a><button class="quick-add" data-add-to-cart="alpine">QUICK ADD +</button></div>
-          <div class="product-meta"><div><h3><a href="product.html?id=alpine">The Alpine</a></h3><p>Midnight / Storm shell</p></div><b>$210</b></div>
-        </article>
-        <article class="product-card" data-color="olive">
-          <div class="product-photo photo-olive"><span class="product-tag">EVERYDAY ICON</span><button class="wishlist-toggle" type="button" aria-label="Add The Field to wishlist" aria-pressed="false" data-wishlist-toggle="field">♡</button><a href="product.html?id=field"><img src="https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=900&q=85" alt="Olive puffer jacket"></a><button class="quick-add" data-add-to-cart="field">QUICK ADD +</button></div>
-          <div class="product-meta"><div><h3><a href="product.html?id=field">The Field</a></h3><p>Moss / Weatherproof</p></div><b>$198</b></div>
-        </article>
-      </div>
+      <div class="section-head"><div><p class="eyebrow">NEW ARRIVALS</p><h2>Find your <em>forecast.</em></h2></div><a href="{{ route('shop') }}">SHOP ALL ↗</a></div>
+      @if ($featuredProducts->isEmpty())
+        <p class="text-sm text-stone-600">New layers are on their way. Explore the shop soon.</p>
+      @else
+        <div class="product-grid">
+          @foreach ($featuredProducts as $product)
+            @php($image = $product->images->firstWhere('is_primary', true) ?? $product->images->first())
+            <article class="product-card">
+              <div class="product-photo bg-[#e9e5dc]">
+                @if ($product->is_featured)<span class="product-tag">FEATURED</span>@endif
+                <button
+                  class="wishlist-toggle"
+                  type="button"
+                  aria-label="Add {{ $product->name }} to wishlist"
+                  aria-pressed="false"
+                  data-wishlist-toggle="{{ $product->slug }}"
+                  data-wishlist-name="{{ $product->name }}"
+                  data-wishlist-url="{{ route('products.show', $product->slug) }}"
+                  data-wishlist-image="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}"
+                  data-wishlist-price="{{ $product->currentPrice() }}"
+                >♡</button>
+                <a href="{{ route('products.show', $product->slug) }}">
+                  <img src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}" alt="{{ $product->name }}" loading="lazy">
+                </a>
+                <a class="quick-add" href="{{ route('products.show', $product->slug) }}">VIEW DETAILS ↗</a>
+              </div>
+              <div class="product-meta">
+                <div><h3><a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a></h3><p>{{ $product->brand ?: $product->category->title }}</p></div>
+                <b>${{ number_format((float) $product->currentPrice(), 2) }}</b>
+              </div>
+            </article>
+          @endforeach
+        </div>
+      @endif
     </section>
 
    
