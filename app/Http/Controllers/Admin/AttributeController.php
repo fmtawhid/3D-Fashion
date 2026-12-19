@@ -5,17 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreAttributeRequest;
 use App\Models\Attribute;
-use App\Models\AttributeValue;
-use App\Models\AttributeValueImage;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use RuntimeException;
 
 class AttributeController extends Controller
 {
@@ -50,14 +44,14 @@ class AttributeController extends Controller
 
     public function show(Attribute $attribute): View
     {
-        $attribute->load(['values.images', 'values.products']);
+        $attribute->load(['values.products']);
 
         return view('admin.attributes.show', compact('attribute'));
     }
 
     public function edit(Attribute $attribute): View
     {
-        $attribute->load('values.images');
+        $attribute->load('values');
 
         return view('admin.attributes.edit', compact('attribute'));
     }
@@ -70,7 +64,7 @@ class AttributeController extends Controller
         unset($data['values'], $data['delete_values']);
         $data['is_filterable'] = $request->boolean('is_filterable');
 
-        $deleteValues = $attribute->values()->whereIn('id', $deleteValueIds)->with('images')->get();
+        $deleteValues = $attribute->values()->whereIn('id', $deleteValueIds)->get();
 
         if ($deleteValues->count() !== count(array_unique($deleteValueIds))) {
             throw ValidationException::withMessages([
@@ -86,21 +80,16 @@ class AttributeController extends Controller
             }
         }
 
-        $deletedImages = collect();
-
-        DB::transaction(function () use ($request, $attribute, $data, $values, $deleteValues, &$deletedImages): void {
+        DB::transaction(function () use ($attribute, $data, $values, $deleteValues): void {
             $attribute->update($data);
 
             foreach ($deleteValues as $value) {
-                $deletedImages = $deletedImages->merge($value->images);
                 $value->delete();
             }
 
-            foreach ($values as $valueIndex => $valueData) {
+            foreach ($values as $valueData) {
                 $valueId = $valueData['id'] ?? null;
-                $files = $request->file('values.'.$valueIndex.'.images', []);
-                $removeImageIds = $request->input('values.'.$valueIndex.'.delete_images', []);
-                unset($valueData['id'], $valueData['images'], $valueData['delete_images']);
+                unset($valueData['id']);
 
                 if ($valueId !== null) {
                     $value = $attribute->values()->find($valueId);
@@ -117,31 +106,14 @@ class AttributeController extends Controller
                         'swatch_color' => $valueData['swatch_color'] ?? null,
                     ]);
                 } else {
-                    $value = $attribute->values()->create([
+                    $attribute->values()->create([
                         'value' => $valueData['value'],
                         'slug' => $this->valueSlug($attribute, $valueData['value']),
                         'swatch_color' => $valueData['swatch_color'] ?? null,
                     ]);
                 }
-
-                if ($valueId !== null && $removeImageIds !== []) {
-                    $images = $value->images()->whereIn('id', $removeImageIds)->get();
-
-                    if ($images->count() !== count(array_unique($removeImageIds))) {
-                        throw ValidationException::withMessages([
-                            'values' => 'One or more gallery images do not belong to the selected value.',
-                        ]);
-                    }
-
-                    $deletedImages = $deletedImages->merge($images);
-                    $value->images()->whereIn('id', $removeImageIds)->delete();
-                }
-
-                $this->storeValueImages($value, $files);
             }
         });
-
-        $this->removeStoredImages($deletedImages);
 
         return to_route('admin.attributes.edit', $attribute)->with('success', 'Attribute updated successfully.');
     }
@@ -152,11 +124,7 @@ class AttributeController extends Controller
             return back()->with('error', 'Remove this attribute’s values from products before deleting it.');
         }
 
-        $images = AttributeValueImage::query()
-            ->whereIn('attribute_value_id', $attribute->values()->select('id'))
-            ->get();
         $attribute->delete();
-        $this->removeStoredImages($images);
 
         return to_route('admin.attributes.index')->with('success', 'Attribute deleted successfully.');
     }
@@ -167,35 +135,10 @@ class AttributeController extends Controller
     private function saveValues(Attribute $attribute, array $values): void
     {
         foreach ($values as $valueData) {
-            $value = $attribute->values()->create([
+            $attribute->values()->create([
                 'value' => $valueData['value'],
                 'slug' => $this->valueSlug($attribute, $valueData['value']),
                 'swatch_color' => $valueData['swatch_color'] ?? null,
-            ]);
-
-            $this->storeValueImages($value, $valueData['images'] ?? []);
-        }
-    }
-
-    /**
-     * @param  array<int, UploadedFile>  $files
-     */
-    private function storeValueImages(AttributeValue $value, array $files): void
-    {
-        $sortOrder = $value->images()->max('sort_order') + 1;
-        $hasPrimary = $value->images()->where('is_primary', true)->exists();
-
-        foreach ($files as $index => $file) {
-            $path = $file->store('attribute-values', 'public');
-
-            if (! is_string($path)) {
-                throw new RuntimeException('An attribute value image could not be stored.');
-            }
-
-            $value->images()->create([
-                'path' => $path,
-                'sort_order' => $sortOrder + $index,
-                'is_primary' => ! $hasPrimary && $index === 0,
             ]);
         }
     }
@@ -215,19 +158,5 @@ class AttributeController extends Controller
         }
 
         return $slug;
-    }
-
-    /**
-     * @param  Collection<int, AttributeValueImage>  $images
-     */
-    private function removeStoredImages(Collection $images): void
-    {
-        $disk = Storage::disk('public');
-
-        foreach ($images as $image) {
-            if ($disk->exists($image->path) && ! $disk->delete($image->path)) {
-                throw new RuntimeException('An attribute value image could not be deleted from storage.');
-            }
-        }
     }
 }

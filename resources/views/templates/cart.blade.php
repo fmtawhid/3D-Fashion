@@ -23,9 +23,8 @@
           <div class="grid gap-4">
             @foreach ($lines as $line)
               <article class="grid gap-4 border-b border-black/15 pb-5 sm:grid-cols-[112px_1fr_auto] sm:items-center">
-                @php($image = $line['product']->images->first())
                 <img
-                  src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}"
+                  src="{{ $line['image_path'] ? Illuminate\Support\Facades\Storage::disk('public')->url($line['image_path']) : asset('assets/img/front.png') }}"
                   alt="{{ $line['product']->name }}"
                   class="h-28 w-28 bg-[#f5f2eb] object-contain"
                 >

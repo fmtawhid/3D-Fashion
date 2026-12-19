@@ -55,7 +55,7 @@ class Product extends Model
 
     public function attributeValues(): BelongsToMany
     {
-        return $this->belongsToMany(AttributeValue::class);
+        return $this->belongsToMany(AttributeValue::class)->withPivot('image_path');
     }
 
     public function warehouses(): BelongsToMany

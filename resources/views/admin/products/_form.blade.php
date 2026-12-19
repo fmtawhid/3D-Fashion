@@ -76,7 +76,7 @@
 
   <section class="mt-8 border-t border-[#f0f0f2] pt-6">
     <h2 class="text-base font-semibold">Product options</h2>
-    <p class="mt-1 text-sm text-[#85868d]">Select reusable values such as color, size, material, and style. Upload images for a selected value to use them in the product gallery.</p>
+    <p class="mt-1 text-sm text-[#85868d]">Select reusable values such as color, size, material, and style. Add an image for each selected value on this product.</p>
     @php($selectedAttributeValueIds = collect(old('attribute_values', $product->attributeValues->modelKeys())))
     <div class="mt-4 grid gap-4 md:grid-cols-2">
       @foreach ($attributes as $attribute)
@@ -86,23 +86,28 @@
             <div class="grid gap-3">
               @foreach ($attribute->values as $value)
                 @php($isValueSelected = $selectedAttributeValueIds->contains($value->id))
+                @php($productAttributeValue = $product->attributeValues->firstWhere('id', $value->id))
+                @php($variantImagePath = $productAttributeValue?->pivot?->image_path)
+                @php($removeVariantImage = collect(old('remove_attribute_images', []))->contains($value->id))
                 <div class="rounded-lg bg-[#fafafa] p-3">
                   <label class="flex items-center gap-2 text-sm font-medium">
                     <input type="checkbox" name="attribute_values[]" value="{{ $value->id }}" data-attribute-value-toggle="{{ $value->id }}" @checked($isValueSelected)>
                     {{ $value->value }}
                   </label>
-                  <div class="mt-3 grid gap-2 {{ $isValueSelected ? '' : 'hidden' }}" data-attribute-value-gallery="{{ $value->id }}">
-                    <label class="grid gap-2 text-xs font-semibold">Images for {{ $attribute->name }}: {{ $value->value }}
-                      <input class="block text-xs font-normal" type="file" name="attribute_value_images[{{ $value->id }}][]" accept="image/jpeg,image/png,image/webp" multiple data-attribute-value-upload>
+                  <div class="mt-3 grid gap-2 {{ $isValueSelected ? '' : 'hidden' }}" data-attribute-image-control="{{ $value->id }}">
+                    <label class="grid gap-2 text-xs font-semibold">Image for {{ $attribute->name }}: {{ $value->value }}
+                      <input class="block text-xs font-normal" type="file" name="attribute_images[{{ $value->id }}]" accept="image/jpeg,image/png,image/webp" data-attribute-image-upload @disabled(! $isValueSelected)>
                     </label>
-                    @if ($value->images->isNotEmpty())
-                      <div class="flex flex-wrap gap-2">
-                        @foreach ($value->images as $image)
-                          <img class="h-16 w-16 rounded object-cover" src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="{{ $attribute->name }} {{ $value->value }} image">
-                        @endforeach
+                    @if ($variantImagePath)
+                      <div class="flex items-center gap-3">
+                        <img class="h-16 w-16 rounded object-cover" src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($variantImagePath) }}" alt="{{ $attribute->name }} {{ $value->value }} image">
+                        <label class="flex items-center gap-2 text-xs text-red-700">
+                          <input type="checkbox" name="remove_attribute_images[]" value="{{ $value->id }}" @checked($removeVariantImage) @disabled(! $isValueSelected)>
+                          Remove current image
+                        </label>
                       </div>
                     @endif
-                    <div class="flex flex-wrap gap-2" data-attribute-value-previews></div>
+                    <div class="flex flex-wrap gap-2" data-attribute-image-preview></div>
                   </div>
                 </div>
               @endforeach
@@ -112,7 +117,9 @@
       @endforeach
     </div>
     @error('attribute_values')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
-    @error('attribute_value_images')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
+    @error('attribute_images')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
+    @error('attribute_images.*')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
+    @error('remove_attribute_images')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
     <a class="mt-4 inline-block text-sm font-semibold underline" href="{{ route('admin.attributes.create') }}">Create an attribute or value</a>
   </section>
 
@@ -150,22 +157,27 @@
 <script>
   document.querySelectorAll('[data-attribute-value-toggle]').forEach((checkbox) => {
     checkbox.addEventListener('change', () => {
-      const gallery = document.querySelector(`[data-attribute-value-gallery="${checkbox.value}"]`);
-      gallery?.classList.toggle('hidden', !checkbox.checked);
+      const control = document.querySelector(`[data-attribute-image-control="${checkbox.value}"]`);
+      control?.classList.toggle('hidden', !checkbox.checked);
+      control?.querySelectorAll('input').forEach((input) => {
+        input.disabled = !checkbox.checked;
+        if (!checkbox.checked && input.type === 'checkbox') input.checked = false;
+        if (!checkbox.checked && input.type === 'file') input.value = '';
+      });
     });
   });
 
-  document.querySelectorAll('[data-attribute-value-upload]').forEach((input) => {
+  document.querySelectorAll('[data-attribute-image-upload]').forEach((input) => {
     input.addEventListener('change', () => {
-      const preview = input.closest('[data-attribute-value-gallery]').querySelector('[data-attribute-value-previews]');
+      const preview = input.closest('[data-attribute-image-control]').querySelector('[data-attribute-image-preview]');
       preview.replaceChildren();
-      Array.from(input.files).forEach((file) => {
-        const image = document.createElement('img');
-        image.className = 'h-16 w-16 rounded object-cover';
-        image.alt = file.name;
-        image.src = URL.createObjectURL(file);
-        preview.append(image);
-      });
+      const file = input.files[0];
+      if (!file) return;
+      const image = document.createElement('img');
+      image.className = 'h-16 w-16 rounded object-cover';
+      image.alt = file.name;
+      image.src = URL.createObjectURL(file);
+      preview.append(image);
     });
   });
 

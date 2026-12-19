@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Attribute;
-use App\Models\AttributeValue;
 use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -42,13 +41,12 @@ class ProductController extends Controller
     {
         $data = $request->validated();
         $attributeValueIds = $data['attribute_values'] ?? [];
-        unset($data['attribute_values'], $data['attribute_value_images'], $data['images'], $data['image_order'], $data['new_image_order'], $data['gallery_order'], $data['delete_images'], $data['primary_image']);
+        unset($data['attribute_values'], $data['attribute_images'], $data['remove_attribute_images'], $data['images'], $data['image_order'], $data['new_image_order'], $data['gallery_order'], $data['delete_images'], $data['primary_image']);
         $data['is_featured'] = $request->boolean('is_featured');
 
         $product = DB::transaction(function () use ($request, $data, $attributeValueIds): Product {
             $product = Product::query()->create($data);
-            $product->attributeValues()->sync($attributeValueIds);
-            $this->storeAttributeValueImages($request->file('attribute_value_images', []), $attributeValueIds);
+            $this->syncAttributeValues($product, $attributeValueIds, $request->file('attribute_images', []));
             $storedImages = $this->storeImages($product, $request->file('images', []), $request->input('new_image_order', []));
             $this->applyGalleryOrder($product, $storedImages, $request->input('gallery_order', []));
             $this->setPrimaryImage($product, $request->input('primary_image'), $storedImages);
@@ -75,9 +73,10 @@ class ProductController extends Controller
     {
         $data = $request->validated();
         $attributeValueIds = $data['attribute_values'] ?? [];
-        unset($data['attribute_values'], $data['attribute_value_images'], $data['images'], $data['image_order'], $data['new_image_order'], $data['gallery_order'], $data['delete_images'], $data['primary_image']);
+        unset($data['attribute_values'], $data['attribute_images'], $data['remove_attribute_images'], $data['images'], $data['image_order'], $data['new_image_order'], $data['gallery_order'], $data['delete_images'], $data['primary_image']);
         $data['is_featured'] = $request->boolean('is_featured');
         $deleteIds = $request->input('delete_images', []);
+        $removeAttributeImageIds = $request->input('remove_attribute_images', []);
         $deleteImages = $product->images()->whereIn('id', $deleteIds)->get();
 
         if ($deleteImages->count() !== count(array_unique($deleteIds))) {
@@ -86,10 +85,14 @@ class ProductController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($request, $product, $data, $attributeValueIds, $deleteImages): void {
+        $removedAttributeImagePaths = DB::transaction(function () use ($request, $product, $data, $attributeValueIds, $removeAttributeImageIds, $deleteImages): array {
             $product->update($data);
-            $product->attributeValues()->sync($attributeValueIds);
-            $this->storeAttributeValueImages($request->file('attribute_value_images', []), $attributeValueIds);
+            $removedAttributeImagePaths = $this->syncAttributeValues(
+                $product,
+                $attributeValueIds,
+                $request->file('attribute_images', []),
+                $removeAttributeImageIds,
+            );
 
             foreach ($deleteImages as $image) {
                 $image->delete();
@@ -103,14 +106,15 @@ class ProductController extends Controller
             $storedImages = $this->storeImages($product, $request->file('images', []), $request->input('new_image_order', []));
             $this->applyGalleryOrder($product, $storedImages, $request->input('gallery_order', []));
             $this->setPrimaryImage($product, $request->input('primary_image'), $storedImages);
+
+            return $removedAttributeImagePaths;
         });
 
-        $disk = Storage::disk('public');
+        $imagePathsToDelete = $removedAttributeImagePaths;
         foreach ($deleteImages as $image) {
-            if ($disk->exists($image->path) && ! $disk->delete($image->path)) {
-                throw new RuntimeException('A product image could not be deleted from storage.');
-            }
+            $imagePathsToDelete[] = $image->path;
         }
+        $this->deleteStoredImagePaths($imagePathsToDelete);
 
         return to_route('admin.products.show', $product)->with('success', 'Product updated successfully.');
     }
@@ -126,15 +130,19 @@ class ProductController extends Controller
             return back()->with('error', 'Products with inventory history cannot be deleted. Archive the product instead.');
         }
 
-        $imagePaths = $product->images()->pluck('path');
+        $imagePaths = $product->images()->pluck('path')->all();
+        $imagePaths = array_merge(
+            $imagePaths,
+            $product->attributeValues()
+                ->get()
+                ->pluck('pivot.image_path')
+                ->filter()
+                ->unique()
+                ->values()
+                ->all(),
+        );
         $product->delete();
-
-        foreach ($imagePaths as $path) {
-            $disk = Storage::disk('public');
-            if ($disk->exists($path) && ! $disk->delete($path)) {
-                throw new RuntimeException('A product image could not be deleted from storage.');
-            }
-        }
+        $this->deleteStoredImagePaths($imagePaths);
 
         return to_route('admin.products.index')->with('success', 'Product deleted successfully.');
     }
@@ -147,7 +155,7 @@ class ProductController extends Controller
         return [
             'product' => $product->load(['images', 'attributeValues']),
             'categories' => Category::query()->orderBy('title')->get(),
-            'attributes' => Attribute::query()->with(['values.images'])->orderBy('name')->get(),
+            'attributes' => Attribute::query()->with('values')->orderBy('name')->get(),
         ];
     }
 
@@ -189,47 +197,78 @@ class ProductController extends Controller
     }
 
     /**
-     * @param  array<int|string, array<int, UploadedFile|null>>  $uploadedImages
+     * @param  array<int|string, UploadedFile|null>  $uploadedImages
      * @param  array<int, int|string>  $selectedValueIds
+     * @param  array<int, int|string>  $removeImageValueIds
+     * @return array<int, string>
      */
-    private function storeAttributeValueImages(array $uploadedImages, array $selectedValueIds): void
+    private function syncAttributeValues(Product $product, array $selectedValueIds, array $uploadedImages, array $removeImageValueIds = []): array
     {
-        $selectedIds = array_fill_keys(array_map('intval', $selectedValueIds), true);
+        $selectedIds = array_values(array_unique(array_map('intval', $selectedValueIds)));
+        $selectedLookup = array_fill_keys($selectedIds, true);
+        $existingValues = $product->attributeValues()->get()->keyBy('id');
+        $removeImageIds = array_values(array_unique(array_map('intval', $removeImageValueIds)));
 
-        foreach ($uploadedImages as $valueId => $files) {
-            $valueId = (int) $valueId;
-
-            if (! isset($selectedIds[$valueId])) {
+        foreach (array_keys($uploadedImages) as $valueId) {
+            if (! isset($selectedLookup[(int) $valueId])) {
                 throw ValidationException::withMessages([
-                    'attribute_value_images' => 'Images can only be uploaded for attribute values selected on this product.',
+                    'attribute_images' => 'Images can only be uploaded for attribute values selected on this product.',
                 ]);
-            }
-
-            $value = AttributeValue::query()->findOrFail($valueId);
-            $sortOrder = (int) ($value->images()->max('sort_order') ?? -1) + 1;
-            $hasPrimary = $value->images()->where('is_primary', true)->exists();
-
-            foreach ($files as $file) {
-                if (! $file instanceof UploadedFile || $file->getError() === UPLOAD_ERR_NO_FILE) {
-                    continue;
-                }
-
-                $path = $this->storeUploadedImage($file, 'attribute-values');
-                $value->images()->create([
-                    'path' => $path,
-                    'sort_order' => $sortOrder++,
-                    'is_primary' => ! $hasPrimary,
-                ]);
-                $hasPrimary = true;
             }
         }
+
+        foreach ($removeImageIds as $valueId) {
+            $value = $existingValues->get($valueId);
+
+            if (! isset($selectedLookup[$valueId]) || $value === null || $value->pivot->image_path === null) {
+                throw ValidationException::withMessages([
+                    'remove_attribute_images' => 'Only existing images for selected product values can be removed.',
+                ]);
+            }
+        }
+
+        $imagesToDelete = [];
+        $pivotValues = [];
+
+        foreach ($existingValues as $valueId => $value) {
+            if (! isset($selectedLookup[$valueId]) && $value->pivot->image_path !== null) {
+                $imagesToDelete[] = $value->pivot->image_path;
+            }
+        }
+
+        foreach ($selectedIds as $valueId) {
+            $value = $existingValues->get($valueId);
+            $oldPath = $value?->pivot?->image_path;
+            $uploadedImage = $uploadedImages[$valueId] ?? null;
+
+            if ($uploadedImage instanceof UploadedFile && $uploadedImage->getError() !== UPLOAD_ERR_NO_FILE) {
+                $imagePath = $this->storeUploadedImage($uploadedImage, 'product-attribute-values', 'attribute_images');
+
+                if ($oldPath !== null) {
+                    $imagesToDelete[] = $oldPath;
+                }
+            } elseif (in_array($valueId, $removeImageIds, true)) {
+                $imagePath = null;
+                if ($oldPath !== null) {
+                    $imagesToDelete[] = $oldPath;
+                }
+            } else {
+                $imagePath = $oldPath;
+            }
+
+            $pivotValues[$valueId] = ['image_path' => $imagePath];
+        }
+
+        $product->attributeValues()->sync($pivotValues);
+
+        return array_values(array_unique($imagesToDelete));
     }
 
-    private function storeUploadedImage(UploadedFile $image, string $directory): string
+    private function storeUploadedImage(UploadedFile $image, string $directory, string $field = 'images'): string
     {
         if ($image->getError() !== UPLOAD_ERR_OK) {
             throw ValidationException::withMessages([
-                'images' => $image->getErrorMessage() ?: 'The image upload failed. Please choose the image again.',
+                $field => $image->getErrorMessage() ?: 'The image upload failed. Please choose the image again.',
             ]);
         }
 
@@ -237,7 +276,7 @@ class ProductController extends Controller
 
         if ($temporaryPath === '' || ! is_file($temporaryPath) || ! is_readable($temporaryPath)) {
             throw ValidationException::withMessages([
-                'images' => 'The uploaded image temporary file could not be read. Please choose it again.',
+                $field => 'The uploaded image temporary file could not be read. Please choose it again.',
             ]);
         }
 
@@ -246,7 +285,7 @@ class ProductController extends Controller
 
         if ($stream === false) {
             throw ValidationException::withMessages([
-                'images' => 'The uploaded image could not be opened. Please choose it again.',
+                $field => 'The uploaded image could not be opened. Please choose it again.',
             ]);
         }
 
@@ -259,6 +298,23 @@ class ProductController extends Controller
         }
 
         return $path;
+    }
+
+    /**
+     * @param  array<int, string>  $paths
+     */
+    private function deleteStoredImagePaths(array $paths): void
+    {
+        $disk = Storage::disk('public');
+
+        foreach (array_unique($paths) as $path) {
+            $isStillReferenced = ProductImage::query()->where('path', $path)->exists()
+                || DB::table('attribute_value_product')->where('image_path', $path)->exists();
+
+            if (! $isStillReferenced && $disk->exists($path) && ! $disk->delete($path)) {
+                throw new RuntimeException('A product image could not be deleted from storage.');
+            }
+        }
     }
 
     /**

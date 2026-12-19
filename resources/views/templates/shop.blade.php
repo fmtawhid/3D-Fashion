@@ -53,6 +53,7 @@
                   >♡</button>
                   <a href="{{ route('products.show', $product->slug) }}">
                     <img
+                      class="!object-contain !mix-blend-normal"
                       src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}"
                       alt="{{ $product->name }}"
                       loading="lazy"

@@ -27,7 +27,7 @@
               <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
             </button>
             <button class="jacket" type="button" aria-label="Jacket 4: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
+              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/suitf.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/suit.png" alt=""></span></span>
             </button>
             <button class="jacket" type="button" aria-label="Jacket 5: hover or focus to view the front">
               <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>

@@ -45,14 +45,14 @@
               <legend class="text-xs font-semibold uppercase tracking-wider">{{ $attribute->name }}</legend>
               <div class="flex flex-wrap gap-2">
                 @foreach ($values as $value)
-                  @php($valueImages = $value->images->map(fn ($image) => Illuminate\Support\Facades\Storage::disk('public')->url($image->path))->all())
                   <label class="cursor-pointer">
                     <input
                       class="peer sr-only"
                       type="radio"
                       name="attribute_values[{{ $attribute->id }}]"
                       value="{{ $value->id }}"
-                      data-attribute-images="{{ json_encode($valueImages) }}"
+                      data-variant-image="{{ $value->pivot->image_path ? Illuminate\Support\Facades\Storage::disk('public')->url($value->pivot->image_path) : '' }}"
+                      data-variant-type="{{ $attribute->type }}"
                       @checked($loop->first)
                       required
                     >
@@ -114,11 +114,20 @@
       if (button) mainImage.src = button.dataset.galleryImage;
     });
 
-    document.querySelectorAll('[data-attribute-images]').forEach((input) => {
-      input.addEventListener('change', () => {
-        const selectedImages = JSON.parse(input.dataset.attributeImages || '[]');
-        renderProductGallery(selectedImages.length ? selectedImages : @json($galleryImages));
-      });
+    function updateSelectedVariantImage() {
+      const selectedInputs = [...document.querySelectorAll('[data-variant-image]:checked')];
+      const selectedColor = selectedInputs.find((input) =>
+        input.dataset.variantType === 'color' && input.dataset.variantImage
+      );
+      const selectedImage = selectedColor?.dataset.variantImage
+        || selectedInputs.find((input) => input.dataset.variantImage)?.dataset.variantImage;
+      renderProductGallery(selectedImage ? [selectedImage] : @json($galleryImages));
+    }
+
+    document.querySelectorAll('[data-variant-image]').forEach((input) => {
+      input.addEventListener('change', updateSelectedVariantImage);
     });
+
+    updateSelectedVariantImage();
   </script>
 @endsection

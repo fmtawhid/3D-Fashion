@@ -1,7 +1,6 @@
 <form
   method="POST"
   action="{{ $attribute->exists ? route('admin.attributes.update', $attribute) : route('admin.attributes.store') }}"
-  enctype="multipart/form-data"
   class="max-w-5xl rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft md:p-7"
 >
   @csrf
@@ -26,7 +25,7 @@
   </div>
   <section class="mt-8 border-t border-[#f0f0f2] pt-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 class="text-base font-semibold">Attribute values</h2><p class="mt-1 text-sm text-[#85868d]">Values may be reused on many products. Add optional swatch colors and image galleries.</p></div>
+      <div><h2 class="text-base font-semibold">Attribute values</h2><p class="mt-1 text-sm text-[#85868d]">Values may be reused on many products. Add optional swatch colors; upload images on each product.</p></div>
       <button id="add-value" class="rounded-lg border border-[#dedee2] px-4 py-2 text-sm font-semibold" type="button">Add value</button>
     </div>
     @error('values')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
@@ -45,18 +44,6 @@
             </label>
             <label class="flex items-center gap-2 self-end pb-2 text-sm text-red-700"><input name="delete_values[]" type="checkbox" value="{{ $value->id }}"> Delete value</label>
           </div>
-          <label class="mt-4 grid gap-2 text-sm font-semibold">Value image gallery
-            <input class="block text-sm font-normal" name="values[{{ $value->id }}][images][]" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-          </label>
-          <div class="mt-3 flex flex-wrap gap-3">
-            @foreach ($value->images as $image)
-              <label class="relative">
-                <img class="h-20 w-20 rounded-lg object-cover" src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="">
-                <span class="mt-1 flex items-center gap-1 text-xs text-red-700"><input type="checkbox" name="values[{{ $value->id }}][delete_images][]" value="{{ $image->id }}"> Remove</span>
-                @if ($image->is_primary)<span class="absolute left-1 top-1 rounded bg-black/70 px-1 text-[10px] text-white">Primary</span>@endif
-              </label>
-            @endforeach
-          </div>
         </article>
       @endforeach
     </div>
@@ -73,7 +60,6 @@
       <label class="grid gap-2 text-sm font-semibold">Swatch color<input class="h-10 w-full rounded-lg border border-[#dedee2] px-2" name="values[__KEY__][swatch_color]" type="color" value="#ffffff"></label>
       <button class="remove-value self-end pb-2 text-sm text-red-700 underline" type="button">Remove</button>
     </div>
-    <label class="mt-4 grid gap-2 text-sm font-semibold">Value image gallery<input class="block text-sm font-normal" name="values[__KEY__][images][]" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
   </article>
 </template>
 <script>

@@ -14,7 +14,7 @@ class ProductController extends Controller
         $product = Product::query()
             ->where('slug', $slug)
             ->where('status', 'active')
-            ->with(['category', 'images', 'attributeValues.attribute', 'attributeValues.images'])
+            ->with(['category', 'images', 'attributeValues.attribute'])
             ->firstOrFail();
         $warehouse = Warehouse::default();
         $stock = $product->warehouses()

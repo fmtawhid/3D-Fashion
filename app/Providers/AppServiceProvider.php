@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View as ViewInstance;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +23,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('layouts.admin-master', function (ViewInstance $view): void {
+            $user = Auth::user();
+
+            if (! $user instanceof User) {
+                $view->with('adminNotifications', collect())
+                    ->with('adminNotificationCount', 0);
+
+                return;
+            }
+
+            $view->with('adminNotifications', $user->notifications()->latest()->limit(5)->get())
+                ->with('adminNotificationCount', $user->notifications()->count());
+        });
     }
 }

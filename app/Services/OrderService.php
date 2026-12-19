@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Notifications\OrderCreatedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +21,7 @@ class OrderService
      */
     public function createOnline(array $customer, array $items, ?User $user): Order
     {
-        return DB::transaction(function () use ($customer, $items, $user): Order {
+        $order = DB::transaction(function () use ($customer, $items, $user): Order {
             $warehouse = Warehouse::query()
                 ->where('is_default', true)
                 ->lockForUpdate()
@@ -57,6 +58,15 @@ class OrderService
 
             return $order;
         });
+
+        User::query()
+            ->where('role', 'admin')
+            ->get()
+            ->each(function (User $admin) use ($order): void {
+                $admin->notify(new OrderCreatedNotification($order));
+            });
+
+        return $order;
     }
 
     /**
