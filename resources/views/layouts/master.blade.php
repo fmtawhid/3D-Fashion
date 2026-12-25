@@ -67,7 +67,7 @@
           <li><a href="help.html#faq">FAQs</a></li>
           <li><a href="help.html#shipping">Shipping information</a></li>
           <li><a href="help.html#returns">Returns &amp; exchanges</a></li>
-          <li><a href="help.html#tracking">Track an order</a></li>
+          <li><a href="{{ route('orders.track') }}">Track an order</a></li>
           <li><a href="{{ route('contact') }}">Contact us</a></li>
         </ul>
       </section>

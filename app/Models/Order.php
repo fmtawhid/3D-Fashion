@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'discount',
     'tax',
     'shipping',
+    'shipping_discount',
     'total',
     'notes',
 ])]
@@ -46,6 +47,7 @@ class Order extends Model
             'discount' => 'decimal:2',
             'tax' => 'decimal:2',
             'shipping' => 'decimal:2',
+            'shipping_discount' => 'decimal:2',
             'total' => 'decimal:2',
         ];
     }

@@ -62,7 +62,7 @@ class CommerceWorkflowTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('1 total')
+            ->assertSee('1 unread')
             ->assertSee('New order received')
             ->assertSee($order->order_number)
             ->assertSee('max-h-80 overflow-y-auto', false);

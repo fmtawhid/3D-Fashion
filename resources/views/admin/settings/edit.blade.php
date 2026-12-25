@@ -25,7 +25,7 @@
       </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="space-y-6">
+    <form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-6">
       @csrf
       @method('PUT')
 
@@ -51,23 +51,15 @@
           </div>
 
           <div>
-            <label for="logo" class="mb-2 block text-sm font-semibold text-[#34353a]">Logo</label>
-            <input id="logo" name="logo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-[#dedee2] bg-white text-sm text-[#55565d] file:mr-4 file:border-0 file:border-r file:border-[#dedee2] file:bg-[#f7f7f8] file:px-4 file:py-3 file:text-sm file:font-semibold file:text-[#34353a] focus:outline-none focus:ring-2 focus:ring-[#3e9d52]/20" @error('logo') aria-invalid="true" @enderror>
-            <p class="mt-1.5 text-xs text-[#85868d]">JPG, PNG, or WebP; maximum size 2 MB.</p>
+            <x-admin.media-picker name="logo" :media-images="$mediaImages" :selected="$setting->logo" label="Logo" />
+            <a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>
             @error('logo')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
-            @if ($setting->logo)
-              <img src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($setting->logo) }}" alt="Current store logo" class="mt-3 h-16 max-w-48 rounded border border-[#e8e8eb] object-contain p-1">
-            @endif
           </div>
 
           <div>
-            <label for="favicon" class="mb-2 block text-sm font-semibold text-[#34353a]">Favicon</label>
-            <input id="favicon" name="favicon" type="file" accept=".ico,.jpg,.jpeg,.png,.webp,image/x-icon,image/png,image/jpeg,image/webp" class="block w-full rounded-lg border border-[#dedee2] bg-white text-sm text-[#55565d] file:mr-4 file:border-0 file:border-r file:border-[#dedee2] file:bg-[#f7f7f8] file:px-4 file:py-3 file:text-sm file:font-semibold file:text-[#34353a] focus:outline-none focus:ring-2 focus:ring-[#3e9d52]/20" @error('favicon') aria-invalid="true" @enderror>
-            <p class="mt-1.5 text-xs text-[#85868d]">ICO, JPG, PNG, or WebP; maximum size 1 MB.</p>
+            <x-admin.media-picker name="favicon" :media-images="$mediaImages" :selected="$setting->favicon" label="Favicon" />
+            <a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>
             @error('favicon')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
-            @if ($setting->favicon)
-              <img src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($setting->favicon) }}" alt="Current favicon" class="mt-3 h-10 w-10 rounded border border-[#e8e8eb] object-contain p-1">
-            @endif
           </div>
         </div>
       </section>
@@ -103,6 +95,33 @@
             <label for="address" class="mb-2 block text-sm font-semibold text-[#34353a]">Address</label>
             <textarea id="address" name="address" rows="3" class="w-full resize-y rounded-lg border border-[#dedee2] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#3e9d52] focus:ring-2 focus:ring-[#3e9d52]/15" @error('address') aria-invalid="true" @enderror>{{ old('address', $setting->address) }}</textarea>
             @error('address')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft md:p-7">
+        <h2 class="text-lg font-semibold text-[#25262b]">Loyalty wallet</h2>
+        <p class="mt-1 text-sm text-[#85868d]">Customers earn coins after delivery. Coins can only reduce shipping charges.</p>
+        <div class="mt-5 grid gap-5 md:grid-cols-2">
+          <div>
+            <label for="coin_earning_purchase_amount" class="mb-2 block text-sm font-semibold text-[#34353a]">Eligible purchase amount (৳)</label>
+            <input id="coin_earning_purchase_amount" name="coin_earning_purchase_amount" type="number" step="0.01" min="0.01" max="10000000" value="{{ old('coin_earning_purchase_amount', $setting->coin_earning_purchase_amount ?? '100.00') }}" required class="w-full rounded-lg border border-[#dedee2] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#3e9d52] focus:ring-2 focus:ring-[#3e9d52]/15" @error('coin_earning_purchase_amount') aria-invalid="true" @enderror>
+            @error('coin_earning_purchase_amount')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+          </div>
+          <div>
+            <label for="coin_earning_coins" class="mb-2 block text-sm font-semibold text-[#34353a]">Coins earned for that amount</label>
+            <input id="coin_earning_coins" name="coin_earning_coins" type="number" step="1" min="1" max="1000000" value="{{ old('coin_earning_coins', $setting->coin_earning_coins ?? 10) }}" required class="w-full rounded-lg border border-[#dedee2] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#3e9d52] focus:ring-2 focus:ring-[#3e9d52]/15" @error('coin_earning_coins') aria-invalid="true" @enderror>
+            @error('coin_earning_coins')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+          </div>
+          <div>
+            <label for="coin_redemption_coins" class="mb-2 block text-sm font-semibold text-[#34353a]">Coins required for shipping discount</label>
+            <input id="coin_redemption_coins" name="coin_redemption_coins" type="number" step="1" min="1" max="1000000" value="{{ old('coin_redemption_coins', $setting->coin_redemption_coins ?? 10) }}" required class="w-full rounded-lg border border-[#dedee2] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#3e9d52] focus:ring-2 focus:ring-[#3e9d52]/15" @error('coin_redemption_coins') aria-invalid="true" @enderror>
+            @error('coin_redemption_coins')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
+          </div>
+          <div>
+            <label for="coin_redemption_amount" class="mb-2 block text-sm font-semibold text-[#34353a]">Shipping discount amount (৳)</label>
+            <input id="coin_redemption_amount" name="coin_redemption_amount" type="number" step="0.01" min="0.01" max="10000000" value="{{ old('coin_redemption_amount', $setting->coin_redemption_amount ?? '1.00') }}" required class="w-full rounded-lg border border-[#dedee2] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#3e9d52] focus:ring-2 focus:ring-[#3e9d52]/15" @error('coin_redemption_amount') aria-invalid="true" @enderror>
+            @error('coin_redemption_amount')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
           </div>
         </div>
       </section>

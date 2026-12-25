@@ -54,6 +54,7 @@
       <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-semibold">
         <i class="fa-solid fa-table-columns w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Dashboard
       </a>
+      <a href="{{ route('admin.media.index') }}" class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-photo-film w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Media library</a>
       <details class="nav-group" @if (request()->routeIs('admin.products.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*')) open @endif>
         <summary class="nav-link {{ request()->routeIs('admin.products.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium">
           <i class="fa-solid fa-box-open w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>
@@ -127,22 +128,25 @@
             aria-controls="notification-menu"
           >
             <i class="fa-solid fa-bell" aria-hidden="true"></i>
-            @if ($adminNotificationCount > 0)
-              <span class="absolute -right-1 -top-1 min-w-5 rounded-full bg-[#e34b6d] px-1 text-center text-[10px] font-bold leading-5 text-white" aria-label="{{ $adminNotificationCount }} notifications">{{ $adminNotificationCount > 99 ? '99+' : $adminNotificationCount }}</span>
+            @if ($adminUnreadNotificationCount > 0)
+              <span class="absolute -right-1 -top-1 min-w-5 rounded-full bg-[#e34b6d] px-1 text-center text-[10px] font-bold leading-5 text-white" aria-label="{{ $adminUnreadNotificationCount }} unread notifications">{{ $adminUnreadNotificationCount > 99 ? '99+' : $adminUnreadNotificationCount }}</span>
             @endif
           </button>
           <section id="notification-menu" class="notification-menu absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[#e7e7ea] bg-white shadow-float" aria-label="Recent notifications">
             <div class="flex items-center justify-between border-b border-[#ededf0] px-4 py-3">
               <h2 class="text-sm font-semibold">Notifications</h2>
-              <span class="text-xs text-[#737783]">{{ $adminNotificationCount }} total</span>
+              <span class="text-xs text-[#737783]">{{ $adminUnreadNotificationCount }} unread</span>
             </div>
             <div class="max-h-80 overflow-y-auto">
               @forelse ($adminNotifications as $notification)
-                <a href="{{ $notification->data['url'] ?? route('admin.orders.index') }}" class="block border-b border-[#f0f0f2] px-4 py-3 transition hover:bg-[#f7f7f8]">
-                  <p class="text-sm font-semibold text-[#25262b]">{{ $notification->data['title'] ?? 'Notification' }}</p>
-                  <p class="mt-1 text-xs leading-5 text-[#737783]">{{ $notification->data['message'] ?? '' }}</p>
-                  <time class="mt-1 block text-[11px] text-[#9a9ba1]" datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->diffForHumans() }}</time>
-                </a>
+                <form method="POST" action="{{ route('admin.notifications.read', $notification->id) }}">
+                  @csrf
+                  <button type="submit" class="block w-full border-b border-[#f0f0f2] px-4 py-3 text-left transition hover:bg-[#f7f7f8]">
+                    <p class="text-sm font-semibold text-[#25262b]">{{ $notification->data['title'] ?? 'Notification' }}</p>
+                    <p class="mt-1 text-xs leading-5 text-[#737783]">{{ $notification->data['message'] ?? '' }}</p>
+                    <time class="mt-1 block text-[11px] text-[#9a9ba1]" datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->diffForHumans() }}</time>
+                  </button>
+                </form>
               @empty
                 <p class="px-4 py-6 text-center text-sm text-[#737783]">No notifications yet.</p>
               @endforelse

@@ -1,7 +1,6 @@
 <form
   method="POST"
   action="{{ $customer->exists ? route('admin.customers.update', $customer) : route('admin.customers.store') }}"
-  enctype="multipart/form-data"
   class="max-w-3xl rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft md:p-7"
 >
   @csrf
@@ -45,21 +44,11 @@
     </div>
 
     <div class="md:col-span-2">
-      <label for="image" class="mb-2 block text-sm font-semibold text-[#34353a]">
-        Profile image <span class="font-normal text-[#85868d]">(optional)</span>
-      </label>
-      <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-[#dedee2] bg-white text-sm text-[#55565d] file:mr-4 file:border-0 file:border-r file:border-[#dedee2] file:bg-[#f7f7f8] file:px-4 file:py-3 file:text-sm file:font-semibold file:text-[#34353a] focus:outline-none focus:ring-2 focus:ring-[#3e9d52]/20" @error('image') aria-invalid="true" @enderror>
-      <p class="mt-1.5 text-xs text-[#85868d]">JPG, PNG, or WebP; maximum size 2 MB.</p>
+      <x-admin.media-picker name="image" :media-images="$mediaImages" :selected="$customer->image" label="Profile image (optional)" />
+      <a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>
       @error('image')
         <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
       @enderror
-
-      @if ($customer->image)
-        <div class="mt-4 flex items-center gap-3">
-          <img src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($customer->image) }}" alt="{{ $customer->name }}" class="h-16 w-16 rounded-full border border-[#e8e8eb] object-cover">
-          <span class="text-sm text-[#85868d]">Current profile image</span>
-        </div>
-      @endif
     </div>
   </div>
 

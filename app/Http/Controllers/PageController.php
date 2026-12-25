@@ -14,7 +14,7 @@ class PageController extends Controller
     {
         $featuredProducts = Product::query()
             ->where('status', 'active')
-            ->with(['category', 'images'])
+            ->with(['category', 'images', 'attributeValues'])
             ->orderByDesc('is_featured')
             ->latest()
             ->limit(3)
@@ -27,7 +27,7 @@ class PageController extends Controller
     {
         $productsQuery = Product::query()
             ->where('status', 'active')
-            ->with(['category', 'images']);
+            ->with(['category', 'images', 'attributeValues']);
 
         if ($request->filled('q')) {
             $term = '%'.$request->string('q')->trim()->toString().'%';
@@ -55,6 +55,8 @@ class PageController extends Controller
             'filters' => $request->only(['q', 'category', 'sort']),
         ]);
     }
+
+    
 
     public function about(): View
     {

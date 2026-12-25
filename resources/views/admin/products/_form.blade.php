@@ -1,7 +1,6 @@
 <form
   method="POST"
   action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}"
-  enctype="multipart/form-data"
   class="max-w-6xl rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft md:p-7"
 >
   @csrf
@@ -76,7 +75,7 @@
 
   <section class="mt-8 border-t border-[#f0f0f2] pt-6">
     <h2 class="text-base font-semibold">Product options</h2>
-    <p class="mt-1 text-sm text-[#85868d]">Select reusable values such as color, size, material, and style. Add an image for each selected value on this product.</p>
+    <p class="mt-1 text-sm text-[#85868d]">Select reusable values such as color, size, material, and style. Choose each value image from the shared Media library.</p>
     @php($selectedAttributeValueIds = collect(old('attribute_values', $product->attributeValues->modelKeys())))
     <div class="mt-4 grid gap-4 md:grid-cols-2">
       @foreach ($attributes as $attribute)
@@ -88,26 +87,20 @@
                 @php($isValueSelected = $selectedAttributeValueIds->contains($value->id))
                 @php($productAttributeValue = $product->attributeValues->firstWhere('id', $value->id))
                 @php($variantImagePath = $productAttributeValue?->pivot?->image_path)
-                @php($removeVariantImage = collect(old('remove_attribute_images', []))->contains($value->id))
                 <div class="rounded-lg bg-[#fafafa] p-3">
                   <label class="flex items-center gap-2 text-sm font-medium">
                     <input type="checkbox" name="attribute_values[]" value="{{ $value->id }}" data-attribute-value-toggle="{{ $value->id }}" @checked($isValueSelected)>
                     {{ $value->value }}
                   </label>
                   <div class="mt-3 grid gap-2 {{ $isValueSelected ? '' : 'hidden' }}" data-attribute-image-control="{{ $value->id }}">
-                    <label class="grid gap-2 text-xs font-semibold">Image for {{ $attribute->name }}: {{ $value->value }}
-                      <input class="block text-xs font-normal" type="file" name="attribute_images[{{ $value->id }}]" accept="image/jpeg,image/png,image/webp" data-attribute-image-upload @disabled(! $isValueSelected)>
-                    </label>
-                    @if ($variantImagePath)
-                      <div class="flex items-center gap-3">
-                        <img class="h-16 w-16 rounded object-cover" src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($variantImagePath) }}" alt="{{ $attribute->name }} {{ $value->value }} image">
-                        <label class="flex items-center gap-2 text-xs text-red-700">
-                          <input type="checkbox" name="remove_attribute_images[]" value="{{ $value->id }}" @checked($removeVariantImage) @disabled(! $isValueSelected)>
-                          Remove current image
-                        </label>
-                      </div>
-                    @endif
-                    <div class="flex flex-wrap gap-2" data-attribute-image-preview></div>
+                    <x-admin.media-picker
+                      :name="'attribute_media['.$value->id.']'"
+                      :old-key="'attribute_media.'.$value->id"
+                      :media-images="$mediaImages"
+                      :selected="$variantImagePath"
+                      :disabled="! $isValueSelected"
+                      :label="'Image for '.$attribute->name.': '.$value->value"
+                    />
                   </div>
                 </div>
               @endforeach
@@ -117,18 +110,15 @@
       @endforeach
     </div>
     @error('attribute_values')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
-    @error('attribute_images')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
-    @error('attribute_images.*')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
-    @error('remove_attribute_images')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
+    @error('attribute_media')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
     <a class="mt-4 inline-block text-sm font-semibold underline" href="{{ route('admin.attributes.create') }}">Create an attribute or value</a>
   </section>
 
   <section class="mt-8 border-t border-[#f0f0f2] pt-6">
     <h2 class="text-base font-semibold">Product gallery</h2>
-    <p class="mt-1 text-sm text-[#85868d]">Upload up to 20 JPG, PNG, or WebP images. Reorder thumbnails and choose the primary image.</p>
-    <input id="product-images" class="mt-4 block w-full text-sm" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple>
-    @error('images')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
-    @error('images.*')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
+    <p class="mt-1 text-sm text-[#85868d]">Select up to 20 images from the shared library. Reorder existing thumbnails and choose the primary image.</p>
+    <x-admin.media-picker name="media_images" :media-images="$mediaImages" :multiple="true" label="Add images from Media library" />
+    @error('media_images')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
     <div id="product-gallery" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       @foreach ($product->images as $image)
         <div class="gallery-card rounded-lg border border-[#e8e8eb] p-2" data-existing-image>
@@ -162,27 +152,15 @@
       control?.querySelectorAll('input').forEach((input) => {
         input.disabled = !checkbox.checked;
         if (!checkbox.checked && input.type === 'checkbox') input.checked = false;
-        if (!checkbox.checked && input.type === 'file') input.value = '';
       });
-    });
-  });
-
-  document.querySelectorAll('[data-attribute-image-upload]').forEach((input) => {
-    input.addEventListener('change', () => {
-      const preview = input.closest('[data-attribute-image-control]').querySelector('[data-attribute-image-preview]');
-      preview.replaceChildren();
-      const file = input.files[0];
-      if (!file) return;
-      const image = document.createElement('img');
-      image.className = 'h-16 w-16 rounded object-cover';
-      image.alt = file.name;
-      image.src = URL.createObjectURL(file);
-      preview.append(image);
+      control?.querySelectorAll('[data-media-open]').forEach((button) => {
+        button.disabled = !checkbox.checked;
+      });
+      if (!checkbox.checked) control?.querySelector('[data-media-dialog]')?.close();
     });
   });
 
   const gallery = document.querySelector('#product-gallery');
-  const imageInput = document.querySelector('#product-images');
 
   gallery?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-move]');
@@ -205,33 +183,4 @@
     if (nextPrimary) nextPrimary.checked = true;
   });
 
-  imageInput?.addEventListener('change', () => {
-    gallery.querySelectorAll('[data-new-image]').forEach((image) => image.remove());
-    Array.from(imageInput.files).forEach((file, index) => {
-      const card = document.createElement('div');
-      card.className = 'gallery-card rounded-lg border border-[#e8e8eb] p-2';
-      card.dataset.newImage = '';
-      const image = document.createElement('img');
-      image.className = 'h-28 w-full rounded object-cover';
-      image.alt = file.name;
-      image.src = URL.createObjectURL(file);
-      const order = document.createElement('input');
-      order.type = 'hidden';
-      order.name = 'gallery_order[]';
-      order.value = `new-${index}`;
-      const label = document.createElement('label');
-      label.className = 'mt-2 flex items-center gap-1 text-xs';
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'primary_image';
-      radio.value = `new-${index}`;
-      radio.checked = !gallery.querySelector('input[name="primary_image"]:checked');
-      label.append(radio, document.createTextNode('Primary'));
-      const controls = document.createElement('div');
-      controls.className = 'mt-2 flex justify-end gap-3 text-xs';
-      controls.innerHTML = '<button type="button" data-move="up">Move up</button><button type="button" data-move="down">Move down</button>';
-      card.append(image, order, label, controls);
-      gallery.append(card);
-    });
-  });
 </script>

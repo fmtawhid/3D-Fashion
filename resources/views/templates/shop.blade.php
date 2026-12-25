@@ -59,14 +59,31 @@
                       loading="lazy"
                     >
                   </a>
-                  <a class="quick-add" href="{{ route('products.show', $product->slug) }}">VIEW DETAILS ↗</a>
                 </div>
                 <div class="product-meta">
                   <div>
                     <h3><a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a></h3>
                     <p>{{ $product->brand ?: $product->category->title }}</p>
                   </div>
-                  <b>${{ number_format((float) $product->currentPrice(), 2) }}</b>
+                  <b>৳{{ number_format((float) $product->currentPrice(), 2) }}</b>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pb-4">
+                  <a class="flex min-h-[44px] items-center justify-center gap-2 border border-black/20 px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{{ route('products.show', $product->slug) }}">
+                    VIEW DETAILS <span aria-hidden="true">↗</span>
+                  </a>
+                  @if ($product->attributeValues->isNotEmpty())
+                    <a class="flex min-h-[44px] items-center justify-center border border-[#d8ff76] bg-[#d8ff76] px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:border-black hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{{ route('products.show', $product->slug) }}">
+                      CHOOSE OPTIONS
+                    </a>
+                  @else
+                    <form action="{{ route('cart.items.store', $product) }}" method="POST" class="h-full">
+                      @csrf
+                      <input type="hidden" name="quantity" value="1">
+                      <button class="flex h-full min-h-[44px] w-full items-center justify-center border border-[#d8ff76] bg-[#d8ff76] px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:border-black hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" type="submit" aria-label="Add {{ $product->name }} to cart">
+                        ADD TO CART
+                      </button>
+                    </form>
+                  @endif
                 </div>
               </article>
             @endforeach

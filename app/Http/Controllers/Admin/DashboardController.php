@@ -14,7 +14,7 @@ class DashboardController extends Controller
     {
         $todaySales = Order::query()
             ->whereDate('created_at', today())
-            ->where('status', '!=', 'cancelled')
+            ->whereNotIn('status', ['cancelled', 'refunded'])
             ->sum('total');
         $pendingOrders = Order::query()->where('status', 'pending')->count();
         $activeProducts = Product::query()->where('status', 'active')->count();

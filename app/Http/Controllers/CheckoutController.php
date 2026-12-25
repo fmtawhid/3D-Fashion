@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreOnlineOrderRequest;
 use App\Models\Order;
 use App\Services\CartService;
+use App\Services\LoyaltyWalletService;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function index(CartService $cartService): View|RedirectResponse
+    public function index(CartService $cartService, LoyaltyWalletService $wallet): View|RedirectResponse
     {
         $lines = $cartService->lines();
 
@@ -21,8 +22,15 @@ class CheckoutController extends Controller
 
         $totals = $cartService->totals($lines);
         $customer = auth()->user();
+        $coinSummary = $customer?->role === 'user'
+            ? $wallet->checkoutSummary(
+                $customer,
+                (int) round((float) $totals['shipping'] * 100),
+                filter_var(old('coins_to_redeem', 0), FILTER_VALIDATE_INT) ?: 0,
+            )
+            : null;
 
-        return view('templates.checkout', compact('lines', 'totals', 'customer'));
+        return view('templates.checkout', compact('lines', 'totals', 'customer', 'coinSummary'));
     }
 
     public function store(StoreOnlineOrderRequest $request, OrderService $orders): RedirectResponse
@@ -41,10 +49,15 @@ class CheckoutController extends Controller
             ],
             array_values($cart),
         );
+        $validated = $request->validated();
+        $coinsToRedeem = (int) ($validated['coins_to_redeem'] ?? 0);
+        unset($validated['coins_to_redeem']);
+
         $order = $orders->createOnline(
-            $request->validated(),
+            $validated,
             $items,
             $request->user(),
+            $coinsToRedeem,
         );
         session()->forget('cart');
 

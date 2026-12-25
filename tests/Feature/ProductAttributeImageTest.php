@@ -7,6 +7,7 @@ use App\Models\AttributeValue;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -165,5 +166,40 @@ class ProductAttributeImageTest extends TestCase
             ->assertSee('products/red-coat-main.png', false)
             ->assertSee('Blue Variant Coat')
             ->assertSee('Red Gallery Coat');
+    }
+
+    public function test_product_gallery_keeps_primary_image_and_includes_color_variant_images(): void
+    {
+        Warehouse::factory()->create(['is_default' => true]);
+        $color = Attribute::factory()->create(['name' => 'Color', 'type' => 'color']);
+        $blue = AttributeValue::factory()->create([
+            'attribute_id' => $color->id,
+            'value' => 'Blue',
+        ]);
+        $red = AttributeValue::factory()->create([
+            'attribute_id' => $color->id,
+            'value' => 'Red',
+        ]);
+        $product = Product::factory()->create(['name' => 'Gallery Coat']);
+        $product->images()->create([
+            'path' => 'products/gallery-coat.png',
+            'sort_order' => 0,
+            'is_primary' => true,
+        ]);
+        $product->attributeValues()->attach($blue, ['image_path' => 'product-attribute-values/blue-coat.png']);
+        $product->attributeValues()->attach($red, ['image_path' => 'product-attribute-values/red-coat.png']);
+
+        $mainImageUrl = Storage::disk('public')->url('products/gallery-coat.png');
+        $this->get(route('products.show', $product->slug))
+            ->assertOk()
+            ->assertSee('Show product image 3')
+            ->assertSee('Show product image 2')
+            ->assertSee('Previous product image')
+            ->assertSee('Next product image')
+            ->assertSee('src="'.$mainImageUrl.'" alt="Gallery Coat"', false)
+            ->assertSee('data-variant-name="Color"', false)
+            ->assertDontSee(' checked', false)
+            ->assertSee(Storage::disk('public')->url('product-attribute-values/blue-coat.png'), false)
+            ->assertSee(Storage::disk('public')->url('product-attribute-values/red-coat.png'), false);
     }
 }

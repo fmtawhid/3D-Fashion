@@ -50,7 +50,7 @@
                     <button class="text-xs text-stone-600 underline" type="submit">Remove</button>
                   </form>
                 </div>
-                <strong class="text-sm">${{ $line['line_total'] }}</strong>
+                <strong class="text-sm">৳{{ $line['line_total'] }}</strong>
               </article>
             @endforeach
           </div>
@@ -59,14 +59,14 @@
       <aside class="h-fit rounded-2xl bg-[#f5f2eb] p-6 sm:p-8">
         <h2 class="text-xl font-medium">Order summary</h2>
         <dl class="mt-6 grid gap-4 text-sm">
-          <div class="flex justify-between"><dt>Subtotal</dt><dd>${{ $totals['subtotal'] }}</dd></div>
-          <div class="flex justify-between"><dt>Shipping</dt><dd>{{ $totals['shipping'] === '0.00' ? 'Free' : '$'.$totals['shipping'] }}</dd></div>
-          <div class="flex justify-between border-t border-black/15 pt-4 text-base font-semibold"><dt>Total</dt><dd>${{ $totals['total'] }}</dd></div>
+          <div class="flex justify-between"><dt>Subtotal</dt><dd>৳{{ $totals['subtotal'] }}</dd></div>
+          <div class="flex justify-between"><dt>Shipping</dt><dd>{{ $totals['shipping'] === '0.00' ? 'Free' : '৳'.$totals['shipping'] }}</dd></div>
+          <div class="flex justify-between border-t border-black/15 pt-4 text-base font-semibold"><dt>Total</dt><dd>৳{{ $totals['total'] }}</dd></div>
         </dl>
         @if ($lines !== [])
           <a class="mt-6 block rounded-full bg-[#d8ff76] px-5 py-4 text-center text-xs font-semibold tracking-widest text-black no-underline hover:bg-[#c7f05e]" href="{{ route('checkout') }}">CONTINUE TO CHECKOUT ↗</a>
         @endif
-        <p class="mt-4 text-center text-xs text-stone-500">Free shipping on orders over $150.</p>
+        <p class="mt-4 text-center text-xs text-stone-500">Free shipping on orders over ৳150.</p>
       </aside>
     </div>
   </main>

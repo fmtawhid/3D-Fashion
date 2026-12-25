@@ -91,6 +91,44 @@
             </section>
         </div>
 
+        <section class="mt-8 rounded-2xl border border-[#171b1a12] bg-white p-6 sm:p-8" aria-labelledby="loyalty-wallet-heading">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[.2em] text-[#73786f]">Loyalty rewards</p>
+                    <h2 id="loyalty-wallet-heading" class="mt-2 text-2xl font-medium tracking-tight text-[#171b1a]">Your coin wallet</h2>
+                    <p class="mt-2 text-sm text-[#73786f]">Earn coins when an order is delivered. Use them toward shipping at checkout.</p>
+                </div>
+                <p class="rounded-full bg-[#eff8d7] px-5 py-3 text-sm font-semibold text-[#354321]">
+                    Balance: {{ number_format($coinBalance) }} coins
+                </p>
+            </div>
+
+            <div class="mt-6 divide-y divide-[#171b1a12]">
+                @forelse ($coinTransactions as $transaction)
+                    <article class="flex flex-wrap items-center justify-between gap-3 py-4">
+                        <div>
+                            <p class="text-sm font-medium text-[#171b1a]">{{ $transaction->description }}</p>
+                            <p class="mt-1 text-xs text-[#73786f]">
+                                {{ $transaction->created_at->format('M j, Y') }}
+                                @if ($transaction->order)
+                                    · <a class="underline" href="{{ route('orders.track', ['order_number' => $transaction->order->order_number]) }}">Order {{ $transaction->order->order_number }}</a>
+                                @endif
+                            </p>
+                        </div>
+                        <strong class="text-sm {{ $transaction->coins_delta < 0 ? 'text-red-700' : 'text-emerald-800' }}">
+                            {{ $transaction->coins_delta > 0 ? '+' : '' }}{{ number_format($transaction->coins_delta) }} coins
+                        </strong>
+                    </article>
+                @empty
+                    <p class="py-5 text-sm text-[#73786f]">Your coin activity will appear here after your first eligible delivered order.</p>
+                @endforelse
+            </div>
+
+            @if ($coinTransactions->hasPages())
+                <div class="mt-4 border-t border-[#171b1a12] pt-4">{{ $coinTransactions->links() }}</div>
+            @endif
+        </section>
+
         <section class="mt-8 flex flex-col gap-5 rounded-2xl border border-[#171b1a12] bg-[#d9e1df] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8" aria-labelledby="discover-heading">
             <div class="max-w-2xl">
                 <p class="text-[10px] font-semibold uppercase tracking-[.2em] text-[#515c55]">Made for the everyday out there</p>

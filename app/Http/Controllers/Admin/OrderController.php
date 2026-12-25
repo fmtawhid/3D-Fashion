@@ -19,7 +19,7 @@ class OrderController extends Controller
             ->withCount('items')
             ->latest();
 
-        if ($request->filled('status') && in_array($request->query('status'), ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'], true)) {
+        if ($request->filled('status') && in_array($request->query('status'), ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded'], true)) {
             $query->where('status', $request->query('status'));
         }
 
@@ -52,7 +52,7 @@ class OrderController extends Controller
     public function updateStatus(Request $request, Order $order, OrderService $orders): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', Rule::in(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'])],
+            'status' => ['required', Rule::in(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded'])],
         ]);
 
         $orders->updateStatus($order, $validated['status'], $request->user());

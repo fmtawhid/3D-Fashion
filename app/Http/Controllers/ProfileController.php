@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -28,7 +29,7 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, MediaLibraryService $media): RedirectResponse
     {
         $user = $request->user();
         $data = $request->validated();
@@ -50,13 +51,7 @@ class ProfileController extends Controller
 
         $user->save();
 
-        if ($previousImage !== null && $previousImage !== $user->image) {
-            $disk = Storage::disk('public');
-
-            if ($disk->exists($previousImage) && ! $disk->delete($previousImage)) {
-                throw new RuntimeException('The previous profile image could not be deleted.');
-            }
-        }
+        $media->deleteUnmanagedIfUnreferenced($previousImage);
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }

@@ -13,7 +13,7 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['Clothing', 'Shoes', 'Bags', 'Accessories'] as $title) {
+        foreach (['Clothing', 'Shoes', 'Bags', 'Accessories', 'Dresses'] as $title) {
             Category::firstOrCreate(
                 ['slug' => Str::slug($title)],
                 ['title' => $title],

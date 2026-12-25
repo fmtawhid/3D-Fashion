@@ -10,7 +10,7 @@
       @else
         <div class="overflow-x-auto"><table class="w-full min-w-[720px] text-left text-sm"><thead class="bg-[#fafafa] text-xs font-bold uppercase text-[#85868d]"><tr><th class="px-5 py-3">Reference</th><th class="px-5 py-3">Supplier</th><th class="px-5 py-3">Warehouse</th><th class="px-5 py-3">Date</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Total</th></tr></thead><tbody class="divide-y divide-[#f0f0f2]">
           @foreach ($purchases as $purchase)
-            <tr><td class="px-5 py-4"><a class="font-semibold underline" href="{{ route('admin.purchases.show', $purchase) }}">{{ $purchase->reference_number ?: 'Purchase #'.$purchase->id }}</a></td><td class="px-5 py-4">{{ $purchase->supplier->name }}</td><td class="px-5 py-4">{{ $purchase->warehouse->name }}</td><td class="px-5 py-4">{{ $purchase->purchased_at?->format('M j, Y') ?: '—' }}</td><td class="px-5 py-4 capitalize">{{ $purchase->status }}</td><td class="px-5 py-4 text-right font-semibold">${{ number_format((float) $purchase->total, 2) }}</td></tr>
+            <tr><td class="px-5 py-4"><a class="font-semibold underline" href="{{ route('admin.purchases.show', $purchase) }}">{{ $purchase->reference_number ?: 'Purchase #'.$purchase->id }}</a></td><td class="px-5 py-4">{{ $purchase->supplier->name }}</td><td class="px-5 py-4">{{ $purchase->warehouse->name }}</td><td class="px-5 py-4">{{ $purchase->purchased_at?->format('M j, Y') ?: '—' }}</td><td class="px-5 py-4 capitalize">{{ $purchase->status }}</td><td class="px-5 py-4 text-right font-semibold">৳{{ number_format((float) $purchase->total, 2) }}</td></tr>
           @endforeach
         </tbody></table></div>
         <div class="border-t border-[#f0f0f2] px-5 py-4">{{ $purchases->links() }}</div>

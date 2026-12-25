@@ -10,18 +10,22 @@ use App\Notifications\OrderCreatedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class OrderService
 {
-    public function __construct(private InventoryService $inventory) {}
+    public function __construct(
+        private InventoryService $inventory,
+        private LoyaltyWalletService $wallet,
+    ) {}
 
     /**
      * @param  array<int, array{product_id: int, quantity: int, options?: array<string, mixed>}>  $items
      * @param  array<string, mixed>  $customer
      */
-    public function createOnline(array $customer, array $items, ?User $user): Order
+    public function createOnline(array $customer, array $items, ?User $user, int $coinsToRedeem = 0): Order
     {
-        $order = DB::transaction(function () use ($customer, $items, $user): Order {
+        $order = DB::transaction(function () use ($customer, $items, $user, $coinsToRedeem): Order {
             $warehouse = Warehouse::query()
                 ->where('is_default', true)
                 ->lockForUpdate()
@@ -33,7 +37,7 @@ class OrderService
             $order = Order::query()->create([
                 'user_id' => $user?->id,
                 'warehouse_id' => $warehouse->id,
-                'order_number' => 'OL-'.Str::upper((string) Str::ulid()),
+                'order_number' => $this->nextOrderNumber(),
                 'confirmation_token' => Str::uuid()->toString(),
                 'channel' => 'online',
                 'status' => 'pending',
@@ -50,9 +54,24 @@ class OrderService
                 'discount' => '0.00',
                 'tax' => '0.00',
                 'shipping' => $this->amount($shipping),
+                'shipping_discount' => '0.00',
                 'total' => $this->amount($subtotal + $shipping),
                 'notes' => $customer['notes'] ?? null,
             ]);
+
+            if ($coinsToRedeem > 0) {
+                if ($user === null) {
+                    throw ValidationException::withMessages([
+                        'coins_to_redeem' => 'Sign in to redeem loyalty coins.',
+                    ]);
+                }
+
+                $shippingDiscount = $this->wallet->redeemForOrder($user, $order, $coinsToRedeem);
+                $order->update([
+                    'shipping_discount' => $this->amount($shippingDiscount),
+                    'total' => $this->amount($subtotal + $shipping - $shippingDiscount),
+                ]);
+            }
 
             $this->saveOrderItems($order, $warehouse, $orderItems, $user);
 
@@ -97,7 +116,7 @@ class OrderService
                 'user_id' => $customer?->id,
                 'warehouse_id' => $warehouse->id,
                 'created_by' => $cashier->id,
-                'order_number' => 'OL-'.Str::upper((string) Str::ulid()),
+                'order_number' => $this->nextOrderNumber(),
                 'confirmation_token' => Str::uuid()->toString(),
                 'channel' => 'pos',
                 'status' => 'confirmed',
@@ -119,6 +138,7 @@ class OrderService
             ]);
 
             $this->saveOrderItems($order, $warehouse, $orderItems, $cashier);
+            $this->wallet->earnForOrder($order);
 
             return $order;
         });
@@ -132,18 +152,30 @@ class OrderService
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
-            if (! in_array($status, ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'], true)) {
+            if (! in_array($status, ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded'], true)) {
                 throw ValidationException::withMessages(['status' => 'Choose a valid order status.']);
             }
 
-            if (in_array($lockedOrder->status, ['delivered', 'cancelled'], true) && $lockedOrder->status !== $status) {
+            if (in_array($lockedOrder->status, ['cancelled', 'refunded'], true) && $lockedOrder->status !== $status) {
                 throw ValidationException::withMessages([
-                    'status' => 'Delivered or cancelled orders cannot be changed.',
+                    'status' => 'Cancelled or refunded orders cannot be changed.',
                 ]);
             }
 
             if ($lockedOrder->status === $status) {
                 return $lockedOrder;
+            }
+
+            if ($lockedOrder->status === 'delivered' && $status !== 'refunded') {
+                throw ValidationException::withMessages([
+                    'status' => 'Delivered orders can only be refunded.',
+                ]);
+            }
+
+            if ($status === 'refunded' && ! in_array($lockedOrder->status, ['confirmed', 'processing', 'shipped', 'delivered'], true)) {
+                throw ValidationException::withMessages([
+                    'status' => 'Only confirmed or fulfilled orders can be refunded.',
+                ]);
             }
 
             if ($status === 'cancelled') {
@@ -158,9 +190,17 @@ class OrderService
                         'Stock returned after order cancellation.',
                     );
                 }
+
+                $this->wallet->refundOrder($lockedOrder);
             }
 
             $lockedOrder->update(['status' => $status]);
+
+            if ($status === 'delivered') {
+                $this->wallet->earnForOrder($lockedOrder);
+            } elseif ($status === 'refunded') {
+                $this->wallet->refundOrder($lockedOrder);
+            }
 
             return $lockedOrder;
         });
@@ -237,5 +277,25 @@ class OrderService
     private function amount(int $cents): string
     {
         return number_format($cents / 100, 2, '.', '');
+    }
+
+    private function nextOrderNumber(): string
+    {
+        $sequence = DB::table('order_number_sequences')
+            ->where('name', 'orders')
+            ->lockForUpdate()
+            ->first();
+
+        if ($sequence === null) {
+            throw new RuntimeException('The order number sequence has not been initialized.');
+        }
+
+        $nextNumber = (int) $sequence->last_number + 1;
+
+        DB::table('order_number_sequences')
+            ->where('name', 'orders')
+            ->update(['last_number' => $nextNumber]);
+
+        return 'OD'.str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
     }
 }

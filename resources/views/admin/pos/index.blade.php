@@ -43,7 +43,7 @@
                 @disabled($available < 1)
               >
                 <img class="aspect-square w-full bg-[#f5f2eb] object-contain" src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}" alt="{{ $product->name }}" loading="lazy">
-                <span class="block p-3"><strong class="block truncate text-sm">{{ $product->name }}</strong><span class="mt-1 block text-xs text-[#85868d]">{{ $product->sku }}</span><span class="mt-2 flex justify-between text-sm"><b>${{ number_format((float) $product->currentPrice(), 2) }}</b><span>{{ $available }} left</span></span></span>
+                <span class="block p-3"><strong class="block truncate text-sm">{{ $product->name }}</strong><span class="mt-1 block text-xs text-[#85868d]">{{ $product->sku }}</span><span class="mt-2 flex justify-between text-sm"><b>৳{{ number_format((float) $product->currentPrice(), 2) }}</b><span>{{ $available }} left</span></span></span>
               </button>
             </article>
           @endforeach
@@ -70,7 +70,7 @@
             <label class="grid gap-1 text-xs font-semibold">Phone<input class="min-w-0 rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="customer_phone"></label>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <label class="grid gap-1 text-xs font-semibold">Discount ($)<input id="pos-discount" class="rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="discount_amount" type="number" step="0.01" min="0" value="0"></label>
+            <label class="grid gap-1 text-xs font-semibold">Discount (৳)<input id="pos-discount" class="rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="discount_amount" type="number" step="0.01" min="0" value="0"></label>
             <label class="grid gap-1 text-xs font-semibold">Tax (%)<input id="pos-tax-rate" class="rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="tax_rate" type="number" step="0.01" min="0" max="30" value="0"></label>
           </div>
           <label class="grid gap-1 text-xs font-semibold">Payment method
@@ -79,10 +79,10 @@
           <label class="grid gap-1 text-xs font-semibold">Notes <textarea class="rounded-lg border border-[#dedee2] px-3 py-2.5 text-sm font-normal" name="notes" rows="2"></textarea></label>
         </div>
         <dl class="mt-5 grid gap-2 border-t border-[#f0f0f2] pt-4 text-sm">
-          <div class="flex justify-between"><dt>Subtotal</dt><dd id="pos-subtotal">$0.00</dd></div>
-          <div class="flex justify-between"><dt>Discount</dt><dd id="pos-discount-value">$0.00</dd></div>
-          <div class="flex justify-between"><dt>Tax</dt><dd id="pos-tax-value">$0.00</dd></div>
-          <div class="flex justify-between border-t border-[#f0f0f2] pt-3 text-base font-bold"><dt>Total</dt><dd id="pos-total">$0.00</dd></div>
+          <div class="flex justify-between"><dt>Subtotal</dt><dd id="pos-subtotal">৳0.00</dd></div>
+          <div class="flex justify-between"><dt>Discount</dt><dd id="pos-discount-value">৳0.00</dd></div>
+          <div class="flex justify-between"><dt>Tax</dt><dd id="pos-tax-value">৳0.00</dd></div>
+          <div class="flex justify-between border-t border-[#f0f0f2] pt-3 text-base font-bold"><dt>Total</dt><dd id="pos-total">৳0.00</dd></div>
         </dl>
         <button id="pos-submit" class="mt-5 w-full rounded-lg bg-[#25262b] px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled>Complete sale</button>
       </aside>
@@ -93,7 +93,7 @@
     const productCards = [...document.querySelectorAll('.pos-product')];
     const cartContainer = document.querySelector('#pos-cart-items');
     const hiddenItems = document.querySelector('#pos-hidden-items');
-    const money = (amount) => `$${amount.toFixed(2)}`;
+    const money = (amount) => `৳${amount.toFixed(2)}`;
 
     function renderPosCart() {
       cartContainer.replaceChildren();

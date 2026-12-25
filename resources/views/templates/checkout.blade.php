@@ -54,6 +54,34 @@
         </fieldset>
         @error('items')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
         @error('stock')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+        @if ($coinSummary !== null)
+          <section class="grid gap-3 border-t border-black/15 pt-5">
+            <h2 class="text-xl font-medium">Loyalty wallet</h2>
+            <p class="text-sm text-stone-600">Balance: <strong>{{ $coinSummary['balance'] }} coins</strong>. Coins can discount shipping only.</p>
+            @if ($coinSummary['max_redeemable_coins'] > 0)
+              <label class="grid max-w-xs gap-2 text-xs font-semibold">Coins to use (up to {{ $coinSummary['max_redeemable_coins'] }})
+                <input
+                  class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal"
+                  name="coins_to_redeem"
+                  type="number"
+                  min="0"
+                  max="{{ $coinSummary['max_redeemable_coins'] }}"
+                  value="{{ old('coins_to_redeem', 0) }}"
+                  data-loyalty-coins
+                  data-max-coins="{{ $coinSummary['max_redeemable_coins'] }}"
+                  data-shipping-cents="{{ (int) round((float) $totals['shipping'] * 100) }}"
+                  data-rate-coins="{{ $coinSummary['redemption_coins'] }}"
+                  data-rate-amount-cents="{{ $coinSummary['redemption_amount_cents'] }}"
+                  data-base-total-cents="{{ (int) round((float) $totals['total'] * 100) }}"
+                >
+              </label>
+              @error('coins_to_redeem')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+              <p class="text-xs text-stone-500">The final discount is checked against your balance and shipping charge when the order is placed.</p>
+            @else
+              <p class="text-sm text-stone-600">No coins are currently available to apply to this shipping charge.</p>
+            @endif
+          </section>
+        @endif
         <label class="grid gap-2 text-xs font-semibold">Order notes <span class="font-normal text-stone-500">(optional)</span>
           <textarea class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal" name="notes" rows="3">{{ old('notes') }}</textarea>
         </label>
@@ -65,17 +93,44 @@
           @foreach ($lines as $line)
             <li class="flex justify-between gap-4">
               <span>{{ $line['product']->name }} × {{ $line['quantity'] }}</span>
-              <b>${{ $line['line_total'] }}</b>
+              <b>৳{{ $line['line_total'] }}</b>
             </li>
           @endforeach
         </ul>
         <dl class="mt-5 grid gap-4 text-sm">
-          <div class="flex justify-between"><dt>Subtotal</dt><dd>${{ $totals['subtotal'] }}</dd></div>
-          <div class="flex justify-between"><dt>Shipping</dt><dd>{{ $totals['shipping'] === '0.00' ? 'Free' : '$'.$totals['shipping'] }}</dd></div>
-          <div class="flex justify-between border-t border-black/15 pt-4 text-base font-semibold"><dt>Total</dt><dd>${{ $totals['total'] }}</dd></div>
+          <div class="flex justify-between"><dt>Subtotal</dt><dd>৳{{ $totals['subtotal'] }}</dd></div>
+          <div class="flex justify-between"><dt>Shipping</dt><dd>{{ $totals['shipping'] === '0.00' ? 'Free' : '৳'.$totals['shipping'] }}</dd></div>
+          @if ($coinSummary !== null)
+            <div class="flex justify-between"><dt>Coin shipping discount</dt><dd id="checkout-shipping-discount">-৳{{ $coinSummary['shipping_discount'] }}</dd></div>
+          @endif
+          <div class="flex justify-between border-t border-black/15 pt-4 text-base font-semibold"><dt>Total</dt><dd id="checkout-total" data-base-total-cents="{{ (int) round((float) $totals['total'] * 100) }}">৳{{ number_format((float) $totals['total'] - (float) ($coinSummary['shipping_discount'] ?? 0), 2, '.', '') }}</dd></div>
         </dl>
         <a class="mt-6 inline-block text-xs text-stone-600" href="{{ route('cart') }}">← Return to bag</a>
       </aside>
     </div>
   </main>
+  <script>
+    const loyaltyCoinsInput = document.querySelector('[data-loyalty-coins]');
+    const loyaltyDiscount = document.querySelector('#checkout-shipping-discount');
+    const checkoutTotal = document.querySelector('#checkout-total');
+
+    if (loyaltyCoinsInput && loyaltyDiscount && checkoutTotal) {
+      const updateLoyaltyTotals = () => {
+        const coins = Math.min(
+          Number(loyaltyCoinsInput.dataset.maxCoins),
+          Math.max(0, Number.parseInt(loyaltyCoinsInput.value, 10) || 0),
+        );
+        const discountCents = Math.min(
+          Number(loyaltyCoinsInput.dataset.shippingCents),
+          Math.floor(coins * Number(loyaltyCoinsInput.dataset.rateAmountCents) / Number(loyaltyCoinsInput.dataset.rateCoins)),
+        );
+        const totalCents = Number(checkoutTotal.dataset.baseTotalCents) - discountCents;
+        loyaltyDiscount.textContent = `-৳${(discountCents / 100).toFixed(2)}`;
+        checkoutTotal.textContent = `৳${(totalCents / 100).toFixed(2)}`;
+      };
+
+      loyaltyCoinsInput.addEventListener('input', updateLoyaltyTotals);
+      updateLoyaltyTotals();
+    }
+  </script>
 @endsection

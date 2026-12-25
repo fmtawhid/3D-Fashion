@@ -28,13 +28,13 @@ class AppServiceProvider extends ServiceProvider
 
             if (! $user instanceof User) {
                 $view->with('adminNotifications', collect())
-                    ->with('adminNotificationCount', 0);
+                    ->with('adminUnreadNotificationCount', 0);
 
                 return;
             }
 
             $view->with('adminNotifications', $user->notifications()->latest()->limit(5)->get())
-                ->with('adminNotificationCount', $user->notifications()->count());
+                ->with('adminUnreadNotificationCount', $user->unreadNotifications()->count());
         });
     }
 }

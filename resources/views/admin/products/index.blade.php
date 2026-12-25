@@ -27,7 +27,7 @@
                   </td>
                   <td class="px-5 py-4 text-[#686970]">{{ $product->category?->title ?? 'Uncategorized' }}</td>
                   <td class="px-5 py-4 text-[#686970]">{{ $product->sku }}</td>
-                  <td class="px-5 py-4">${{ number_format((float) $product->currentPrice(), 2) }}</td>
+                  <td class="px-5 py-4">৳{{ number_format((float) $product->currentPrice(), 2) }}</td>
                   <td class="px-5 py-4">{{ $product->stock_quantity }}</td>
                   <td class="px-5 py-4 capitalize">{{ $product->status }}</td>
                   <td class="px-5 py-4 text-right"><a class="font-semibold underline" href="{{ route('admin.products.edit', $product) }}">Edit</a></td>

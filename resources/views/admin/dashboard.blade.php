@@ -13,7 +13,7 @@
     <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-4" aria-label="Store metrics">
       <article class="rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft">
         <p class="text-sm text-[#85868d]">Sales today</p>
-        <p class="mt-2 text-3xl font-bold">${{ number_format((float) $todaySales, 2) }}</p>
+        <p class="mt-2 text-3xl font-bold">৳{{ number_format((float) $todaySales, 2) }}</p>
       </article>
       <article class="rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft">
         <p class="text-sm text-[#85868d]">Pending orders</p>
@@ -47,7 +47,7 @@
                     <td class="px-5 py-3"><a class="font-semibold underline" href="{{ route('admin.orders.show', $order) }}">{{ $order->order_number }}</a><span class="ml-2 text-xs text-[#85868d]">{{ $order->items_count }} items</span></td>
                     <td class="px-5 py-3 uppercase text-[#686970]">{{ $order->channel }}</td>
                     <td class="px-5 py-3 capitalize text-[#686970]">{{ $order->status }}</td>
-                    <td class="px-5 py-3 text-right font-semibold">${{ number_format((float) $order->total, 2) }}</td>
+                    <td class="px-5 py-3 text-right font-semibold">৳{{ number_format((float) $order->total, 2) }}</td>
                   </tr>
                 @endforeach
               </tbody>

@@ -4,29 +4,29 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use RuntimeException;
 
 class SettingController extends Controller
 {
-    public function edit(): View
+    public function edit(MediaLibraryService $media): View
     {
         $setting = Setting::query()
             ->with('socialLinks')
             ->first() ?? new Setting;
 
-        return view('admin.settings.edit', compact('setting'));
+        return view('admin.settings.edit', [
+            'setting' => $setting,
+            'mediaImages' => $media->images(),
+        ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, MediaLibraryService $media): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -37,8 +37,12 @@ class SettingController extends Controller
             'whatsapp' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:2000'],
             'google_maps_url' => ['nullable', 'url:http,https', 'max:2048'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'favicon' => ['nullable', 'file', 'mimes:ico,jpg,jpeg,png,webp', 'max:1024'],
+            'coin_earning_purchase_amount' => ['required', 'numeric', 'min:0.01', 'max:10000000'],
+            'coin_earning_coins' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'coin_redemption_coins' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'coin_redemption_amount' => ['required', 'numeric', 'min:0.01', 'max:10000000'],
+            'logo' => ['nullable', 'string', 'max:255'],
+            'favicon' => ['nullable', 'string', 'max:255'],
             'social_links' => ['nullable', 'array'],
             'social_links.*' => ['array'],
             'social_links.*.name' => ['nullable', 'string', 'max:255'],
@@ -71,15 +75,13 @@ class SettingController extends Controller
             'whatsapp',
             'address',
             'google_maps_url',
+            'coin_earning_purchase_amount',
+            'coin_earning_coins',
+            'coin_redemption_coins',
+            'coin_redemption_amount',
         ]);
-
-        if ($request->file('logo') instanceof UploadedFile) {
-            $attributes['logo'] = $this->storeImage($request->file('logo'), 'logo');
-        }
-
-        if ($request->file('favicon') instanceof UploadedFile) {
-            $attributes['favicon'] = $this->storeImage($request->file('favicon'), 'favicon');
-        }
+        $attributes['logo'] = $media->validatePath($validated['logo'] ?? null, 'logo');
+        $attributes['favicon'] = $media->validatePath($validated['favicon'] ?? null, 'favicon');
 
         DB::transaction(function () use ($setting, $attributes, $socialLinks): void {
             $setting->fill($attributes);
@@ -91,53 +93,9 @@ class SettingController extends Controller
             }
         });
 
-        if ($previousLogo !== $setting->logo) {
-            $this->deleteImage($previousLogo);
-        }
-
-        if ($previousFavicon !== $setting->favicon) {
-            $this->deleteImage($previousFavicon);
-        }
+        $media->deleteUnmanagedIfUnreferenced($previousLogo);
+        $media->deleteUnmanagedIfUnreferenced($previousFavicon);
 
         return to_route('admin.settings.edit')->with('success', 'Store settings updated successfully.');
-    }
-
-    private function storeImage(UploadedFile $image, string $field): string
-    {
-        $temporaryPath = $image->getPathname();
-
-        if ($temporaryPath === '' || ! is_file($temporaryPath) || ! is_readable($temporaryPath)) {
-            throw ValidationException::withMessages([
-                $field => 'The uploaded file could not be read. Please choose it again.',
-            ]);
-        }
-
-        $path = 'settings/'.$field.'/'.$image->hashName();
-        $stream = fopen($temporaryPath, 'rb');
-
-        if ($stream === false) {
-            throw ValidationException::withMessages([
-                $field => 'The uploaded file could not be opened. Please choose it again.',
-            ]);
-        }
-
-        try {
-            if (! Storage::disk('public')->put($path, $stream)) {
-                throw new RuntimeException('The store settings image could not be stored.');
-            }
-        } finally {
-            fclose($stream);
-        }
-
-        return $path;
-    }
-
-    private function deleteImage(?string $path): void
-    {
-        $disk = Storage::disk('public');
-
-        if ($path !== null && $disk->exists($path) && ! $disk->delete($path)) {
-            throw new RuntimeException('The previous store settings image could not be deleted.');
-        }
     }
 }

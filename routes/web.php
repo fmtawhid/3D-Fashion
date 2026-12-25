@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'index'])->name('home');
@@ -20,7 +22,11 @@ Route::delete('/cart/items/{itemKey}', [CartController::class, 'destroy'])->name
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/orders/confirmation/{token}', [CheckoutController::class, 'confirmation'])->name('orders.confirmation');
+Route::get('/track-order', [OrderTrackingController::class, 'show'])
+    ->middleware('throttle:10,1')
+    ->name('orders.track');
 Route::get('/wishlist', [PageController::class, 'wishlist'])->name('wishlist');
+
 
 Route::get('/dashboard', function () {
     return match (auth()->user()->role) {
@@ -31,7 +37,7 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::view('/user/dashboard', 'user.dashboard')
+    Route::get('/user/dashboard', [UserDashboardController::class, 'index'])
         ->middleware('user')
         ->name('user.dashboard');
 

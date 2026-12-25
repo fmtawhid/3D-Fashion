@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AttributeValue;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\Warehouse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -23,13 +25,23 @@ class ProductController extends Controller
             ?->pivot
             ?->quantity ?? 0;
         $attributeGroups = $product->attributeValues->groupBy('attribute_id');
-        $galleryImages = $product->images
-            ->map(fn ($image): string => Storage::disk('public')->url($image->path))
-            ->all();
+        $productGalleryImages = $product->images
+            ->sortByDesc('is_primary')
+            ->map(fn (ProductImage $image): string => Storage::disk('public')->url($image->path))
+            ->values();
 
-        if ($galleryImages === []) {
-            $galleryImages[] = asset('assets/img/front.png');
+        if ($productGalleryImages->isEmpty()) {
+            $productGalleryImages->push(asset('assets/img/front.png'));
         }
+
+        $variantImages = $product->attributeValues
+            ->filter(fn (AttributeValue $value): bool => filled($value->pivot->image_path))
+            ->map(fn (AttributeValue $value): string => Storage::disk('public')->url($value->pivot->image_path));
+        $galleryImages = $productGalleryImages->toBase()
+            ->concat($variantImages->toBase())
+            ->unique()
+            ->values()
+            ->all();
 
         return view('templates.product-details', compact('product', 'stock', 'attributeGroups', 'galleryImages'));
     }

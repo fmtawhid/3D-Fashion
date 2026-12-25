@@ -22,7 +22,7 @@
         <p class="mt-5 text-sm leading-7 text-stone-600">{{ $product->description }}</p>
       </article>
       <aside class="grid h-fit gap-4 rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft">
-        <div><p class="text-sm text-[#85868d]">Current price</p><p class="text-2xl font-bold">${{ number_format((float) $product->currentPrice(), 2) }}</p></div>
+        <div><p class="text-sm text-[#85868d]">Current price</p><p class="text-2xl font-bold">৳{{ number_format((float) $product->currentPrice(), 2) }}</p></div>
         <div><p class="text-sm text-[#85868d]">Total stock</p><p class="text-2xl font-bold">{{ $product->stock_quantity }}</p></div>
         @if ($product->is_featured)<span class="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Featured</span>@endif
         <h3 class="border-t border-[#f0f0f2] pt-4 text-sm font-semibold">Options</h3>
