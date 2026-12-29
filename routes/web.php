@@ -20,13 +20,15 @@ Route::post('/cart/items/{product}', [CartController::class, 'add'])->name('cart
 Route::patch('/cart/items/{itemKey}', [CartController::class, 'update'])->name('cart.items.update');
 Route::delete('/cart/items/{itemKey}', [CartController::class, 'destroy'])->name('cart.items.destroy');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+Route::post('/checkout/coupon-preview', [CheckoutController::class, 'previewCoupon'])
+    ->middleware('throttle:60,1')
+    ->name('checkout.coupon.preview');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/orders/confirmation/{token}', [CheckoutController::class, 'confirmation'])->name('orders.confirmation');
 Route::get('/track-order', [OrderTrackingController::class, 'show'])
     ->middleware('throttle:10,1')
     ->name('orders.track');
 Route::get('/wishlist', [PageController::class, 'wishlist'])->name('wishlist');
-
 
 Route::get('/dashboard', function () {
     return match (auth()->user()->role) {

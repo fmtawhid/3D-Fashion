@@ -97,13 +97,13 @@ class MediaLibraryService
 
     public function store(UploadedFile $file): MediaAsset
     {
-        $temporaryPath = $file->getRealPath();
-        $checksum = $temporaryPath === false ? false : hash_file('sha256', $temporaryPath);
+        $contents = $file->get();
 
-        if ($checksum === false) {
+        if ($contents === false) {
             throw new RuntimeException('The uploaded image could not be fingerprinted.');
         }
 
+        $checksum = hash('sha256', $contents);
         $existingAsset = MediaAsset::query()->where('checksum', $checksum)->first();
 
         if ($existingAsset !== null) {
@@ -122,9 +122,7 @@ class MediaLibraryService
         $disk = Storage::disk('public');
 
         if (! $disk->exists($path)) {
-            $storedPath = $file->storePubliclyAs('media', $checksum.'.'.$extension, 'public');
-
-            if ($storedPath !== $path) {
+            if (! $disk->put($path, $contents, 'public')) {
                 throw new RuntimeException('The uploaded image could not be stored in the Media library.');
             }
         }

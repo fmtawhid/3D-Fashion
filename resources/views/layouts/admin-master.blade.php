@@ -31,7 +31,18 @@
     .nav-group > summary { list-style: none; cursor: pointer; }
     .nav-group > summary::-webkit-details-marker { display: none; }
     .nav-group[open] .nav-chevron { transform: rotate(180deg); }
-    .nav-chevron { transition: transform .2s ease; }
+    .nav-chevron { transition: transform .28s ease; }
+    .nav-group > .nav-submenu {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows .28s ease, opacity .2s ease;
+    }
+    .nav-group[open] > .nav-submenu { grid-template-rows: 1fr; opacity: 1; }
+    .nav-submenu > div { min-height: 0; overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-group > .nav-submenu, .nav-chevron { transition: none; }
+    }
     .notification-menu { scrollbar-width: thin; }
     .chart-wrap { position: relative; height: 205px; width: 100%; }
     .icon-tile { box-shadow: 0 7px 14px rgba(0,0,0,.18); }
@@ -61,10 +72,12 @@
           <span class="flex-1">Products</span>
           <i class="nav-chevron fa-solid fa-chevron-down text-xs text-[#92949b]" aria-hidden="true"></i>
         </summary>
-        <div class="ml-5 mt-1 space-y-1 border-l border-[#e7e7ea] pl-3">
-          <a href="{{ route('admin.products.index') }}" class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-list w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Product list</a>
-          <a href="{{ route('admin.categories.index') }}" class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-layer-group w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Categories</a>
-          <a href="{{ route('admin.attributes.index') }}" class="nav-link {{ request()->routeIs('admin.attributes.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-tags w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Attributes</a>
+        <div class="nav-submenu">
+          <div class="ml-5 mt-1 space-y-1 border-l border-[#e7e7ea] pl-3">
+            <a href="{{ route('admin.products.index') }}" class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-list w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Product list</a>
+            <a href="{{ route('admin.categories.index') }}" class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-layer-group w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Categories</a>
+            <a href="{{ route('admin.attributes.index') }}" class="nav-link {{ request()->routeIs('admin.attributes.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-tags w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Attributes</a>
+          </div>
         </div>
       </details>
       <details class="nav-group" @if (request()->routeIs('admin.customers.*') || request()->routeIs('admin.suppliers.*')) open @endif>
@@ -73,12 +86,15 @@
           <span class="flex-1">People</span>
           <i class="nav-chevron fa-solid fa-chevron-down text-xs text-[#92949b]" aria-hidden="true"></i>
         </summary>
-        <div class="ml-5 mt-1 space-y-1 border-l border-[#e7e7ea] pl-3">
-          <a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-user w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Customers</a>
-          <a href="{{ route('admin.suppliers.index') }}" class="nav-link {{ request()->routeIs('admin.suppliers.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-truck-field w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Suppliers</a>
+        <div class="nav-submenu">
+          <div class="ml-5 mt-1 space-y-1 border-l border-[#e7e7ea] pl-3">
+            <a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-user w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Customers</a>
+            <a href="{{ route('admin.suppliers.index') }}" class="nav-link {{ request()->routeIs('admin.suppliers.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-truck-field w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Suppliers</a>
+          </div>
         </div>
       </details>
       <a href="{{ route('admin.orders.index') }}" class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-receipt w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Orders</a>
+      <a href="{{ route('admin.coupons.index') }}" class="nav-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-ticket w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Coupons</a>
       <a href="{{ route('admin.pos.index') }}" class="nav-link {{ request()->routeIs('admin.pos.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-cash-register w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Point of sale</a>
       <details class="nav-group" @if (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.warehouses.*') || request()->routeIs('admin.purchases.*')) open @endif>
         <summary class="nav-link {{ request()->routeIs('admin.inventory.*') || request()->routeIs('admin.warehouses.*') || request()->routeIs('admin.purchases.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium">
@@ -86,20 +102,20 @@
           <span class="flex-1">Inventory</span>
           <i class="nav-chevron fa-solid fa-chevron-down text-xs text-[#92949b]" aria-hidden="true"></i>
         </summary>
-        <div class="ml-5 mt-1 space-y-1 border-l border-[#e7e7ea] pl-3">
-          <a href="{{ route('admin.inventory.index') }}" class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-boxes-stacked w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Stock</a>
-          <a href="{{ route('admin.warehouses.index') }}" class="nav-link {{ request()->routeIs('admin.warehouses.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-warehouse w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Warehouses</a>
-          <a href="{{ route('admin.purchases.index') }}" class="nav-link {{ request()->routeIs('admin.purchases.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-truck-ramp-box w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Purchases</a>
+        <div class="nav-submenu">
+          <div class="ml-5 mt-1 space-y-1 border-l border-[#e7e7ea] pl-3">
+            <a href="{{ route('admin.inventory.index') }}" class="nav-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-boxes-stacked w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Stock</a>
+            <a href="{{ route('admin.warehouses.index') }}" class="nav-link {{ request()->routeIs('admin.warehouses.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-warehouse w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Warehouses</a>
+            <a href="{{ route('admin.purchases.index') }}" class="nav-link {{ request()->routeIs('admin.purchases.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-truck-ramp-box w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Purchases</a>
+          </div>
         </div>
       </details>
       <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium"><i class="fa-solid fa-user-gear w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Profile</a>
-      <a href="#signin" class="nav-link flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium"><i class="fa-solid fa-right-to-bracket w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Sign In</a>
-      <a href="#signup" class="nav-link flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium"><i class="fa-solid fa-user-plus w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Sign Up</a>
+      
     </nav>
 
     <div class="mt-auto space-y-3 px-1 pt-8">
       <a href="{{ route('admin.settings.edit') }}" class="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#303137] bg-white text-[14px] font-medium hover:bg-gray-50"><i class="fa-solid fa-gear text-[#92949b]" aria-hidden="true"></i>Settings</a>
-      <a href="#upgrade" class="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#37383e] to-[#222329] text-[14px] font-semibold text-white shadow-soft hover:opacity-95"><i class="fa-solid fa-star" aria-hidden="true"></i>Upgrade to pro</a>
     </div>
   </aside>
 
@@ -115,7 +131,7 @@
           <i class="fa-solid fa-magnifying-glass text-[#a1a2a8]" aria-hidden="true"></i>
           <input id="searchInput" type="search" placeholder="Type here..." class="h-10 w-full bg-transparent text-[13px] outline-none placeholder:text-[#a1a2a8]" />
         </label>
-        <button class="rounded-lg border border-[#df4775] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#d83e70] transition hover:bg-pink-50">Online Builder</button>
+        <a class="rounded-lg border border-[#df4775] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#d83e70] transition hover:bg-pink-50" href="{{ route('admin.pos.index') }}">Pos View</a>
         <button class="hidden items-center gap-2 rounded-lg border border-[#dedee2] bg-white px-3 py-2 text-[12px] font-semibold sm:flex"><i class="fa-solid fa-star text-amber-500" aria-hidden="true"></i>Star <span class="border-l border-[#e5e5e8] pl-2 font-medium">12,184</span></button>
         <button class="hidden text-[#777981] hover:text-[#25262b] sm:block" aria-label="Settings"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
         <div class="relative" id="admin-notifications">

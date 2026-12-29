@@ -13,6 +13,9 @@
         @endforeach
         <dl class="mt-3 grid gap-2 border-t border-black/15 pt-4 text-sm">
           <div class="flex justify-between"><dt>Subtotal</dt><dd>৳{{ number_format((float) $order->subtotal, 2) }}</dd></div>
+          @if ($order->coupon_code !== null)
+            <div class="flex justify-between"><dt>Coupon {{ $order->coupon_code }} ({{ number_format((float) $order->coupon_discount_percent, 2) }}%)</dt><dd>-৳{{ number_format((float) $order->discount, 2) }}</dd></div>
+          @endif
           <div class="flex justify-between"><dt>Shipping</dt><dd>৳{{ number_format((float) $order->shipping, 2) }}</dd></div>
           @if ((float) $order->shipping_discount > 0)
             <div class="flex justify-between"><dt>Coin shipping discount</dt><dd>-৳{{ number_format((float) $order->shipping_discount, 2) }}</dd></div>

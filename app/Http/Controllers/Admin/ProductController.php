@@ -14,6 +14,7 @@ use App\Models\PurchaseItem;
 use App\Services\MediaLibraryService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -22,14 +23,29 @@ class ProductController extends Controller
 {
     public function __construct(private MediaLibraryService $media) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = $request->string('search')->trim()->toString();
+
         $products = Product::query()
             ->with(['category', 'images' => fn ($query) => $query->where('is_primary', true)])
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('sku', 'like', '%'.$search.'%')
+                        ->orWhere('brand', 'like', '%'.$search.'%')
+                        ->orWhere('slug', 'like', '%'.$search.'%')
+                        ->orWhere('status', 'like', '%'.$search.'%')
+                        ->orWhereHas('category', function ($query) use ($search): void {
+                            $query->where('title', 'like', '%'.$search.'%');
+                        });
+                });
+            })
             ->latest()
-            ->paginate(12);
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('admin.products.index', compact('products'));
+        return view('admin.products.index', compact('products', 'search'));
     }
 
     public function create(): View

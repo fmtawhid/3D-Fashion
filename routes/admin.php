@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
@@ -41,6 +42,7 @@ Route::middleware(['auth', 'admin'])
         Route::post('pos', [PosController::class, 'store'])->name('pos.store');
         Route::resource('customers', CustomerController::class)->except('destroy');
         Route::resource('categories', CategoryController::class);
+        Route::resource('coupons', CouponController::class)->except('show');
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     });

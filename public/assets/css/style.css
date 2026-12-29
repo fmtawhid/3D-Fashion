@@ -29,11 +29,11 @@
 .auth-switch{margin:24px 0 0;color:#626762;font-size:12px;line-height:1.7}
 @media(max-width:760px){.auth-page-content{padding:30px 5vw 52px}.auth-layout{grid-template-columns:1fr;min-height:0}.auth-story{min-height:280px;padding:30px}.auth-story h1{margin:36px 0 18px;font-size:clamp(46px,12vw,66px)}.auth-story>p:not(.eyebrow){font-size:12px}.auth-story-meta{margin-top:24px}.auth-panel{padding:34px 28px 38px}}
 
-.promo-banners{display:grid;grid-template-columns:repeat(3,1fr);padding:0 7vw;background:#171b1a;color:#f5f2eb}
+.promo-banners{display:grid;grid-template-columns:repeat(4,1fr);padding:0 7vw;background:#171b1a;color:#f5f2eb}
 .promo-banners>a{position:relative;display:grid;grid-template-columns:30px 1fr 20px;align-items:center;gap:3px 12px;min-height:88px;padding:18px 22px;border-right:1px solid #ffffff20;color:inherit;text-decoration:none;transition:background .2s}
 .promo-banners>a:first-child{border-left:1px solid #ffffff20}.intro
 .promo-banners>a:hover{background:#242b27}
-.promo-banners>a>span{grid-row:1/3;color:#d8ff76;font-size:9px}
+.promo-banners>a>span{grid-row:1/4;color:#d8ff76;font-size:9px}
 .promo-banners strong{font:600 10px "Space Grotesk";letter-spacing:.11em}
 .promo-banners small{font-size:10px;color:#c0c4bd}
 .promo-banners b{grid-column:3;grid-row:1/3;color:#d8ff76;font-size:17px;font-weight:400}

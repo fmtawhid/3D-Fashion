@@ -21,15 +21,23 @@
     @endif
 
     <section class="overflow-hidden rounded-xl border border-[#e8e8eb] bg-white shadow-soft">
-      <div class="border-b border-[#f0f0f2] px-5 py-4 md:px-6">
-        <h2 class="text-base font-semibold text-[#25262b]">All customers</h2>
-        <p class="mt-1 text-sm text-[#85868d]">{{ $customers->total() }} {{ $customers->total() === 1 ? 'customer' : 'customers' }}</p>
+      <div class="flex flex-col gap-3 border-b border-[#f0f0f2] px-5 py-4 md:flex-row md:items-center md:justify-between md:px-6">
+        <div>
+          <h2 class="text-base font-semibold text-[#25262b]">All customers</h2>
+          <p class="mt-1 text-sm text-[#85868d]">{{ $customers->total() }} {{ $customers->total() === 1 ? 'customer' : 'customers' }}</p>
+        </div>
+        <form method="GET" action="{{ route('admin.customers.index') }}" class="flex items-center gap-2">
+          <label for="customer-search" class="sr-only">Search customers</label>
+          <input id="customer-search" name="search" value="{{ $search }}" type="search" placeholder="Search name or email..." class="h-10 w-full rounded-lg border border-[#dedee2] px-3 text-sm outline-none ring-[#25262b] focus:border-[#25262b] focus:ring-1 md:w-64">
+          <button type="submit" class="h-10 rounded-lg bg-[#25262b] px-4 text-sm font-semibold text-white">Search</button>
+          @if ($search !== '')<a href="{{ route('admin.customers.index') }}" class="text-sm font-semibold text-[#686970] underline-offset-4 hover:underline">Clear</a>@endif
+        </form>
       </div>
 
       @if ($customers->isEmpty())
         <div class="px-5 py-14 text-center">
-          <h3 class="text-base font-semibold text-[#34353a]">No customers yet</h3>
-          <p class="mt-1 text-sm text-[#85868d]">Registered customers will appear here.</p>
+          <h3 class="text-base font-semibold text-[#34353a]">{{ $search !== '' ? 'No matching customers' : 'No customers yet' }}</h3>
+          <p class="mt-1 text-sm text-[#85868d]">{{ $search !== '' ? 'Try a different name or email.' : 'Registered customers will appear here.' }}</p>
         </div>
       @else
         <div class="overflow-x-auto">

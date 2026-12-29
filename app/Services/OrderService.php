@@ -17,21 +17,31 @@ class OrderService
     public function __construct(
         private InventoryService $inventory,
         private LoyaltyWalletService $wallet,
+        private CouponService $coupons,
     ) {}
 
     /**
      * @param  array<int, array{product_id: int, quantity: int, options?: array<string, mixed>}>  $items
      * @param  array<string, mixed>  $customer
      */
-    public function createOnline(array $customer, array $items, ?User $user, int $coinsToRedeem = 0): Order
-    {
-        $order = DB::transaction(function () use ($customer, $items, $user, $coinsToRedeem): Order {
+    public function createOnline(
+        array $customer,
+        array $items,
+        ?User $user,
+        int $coinsToRedeem = 0,
+        ?string $couponCode = null,
+    ): Order {
+        $order = DB::transaction(function () use ($customer, $items, $user, $coinsToRedeem, $couponCode): Order {
             $warehouse = Warehouse::query()
                 ->where('is_default', true)
                 ->lockForUpdate()
                 ->firstOrFail();
+            $coupon = $couponCode === null || trim($couponCode) === ''
+                ? null
+                : $this->coupons->findUsable($couponCode, true);
             $orderItems = $this->loadOrderItems($items);
             $subtotal = array_sum(array_column($orderItems, 'line_total_cents'));
+            $couponDiscount = $coupon === null ? 0 : $this->coupons->discountCents($coupon, $subtotal);
             $shipping = $subtotal >= 15000 || $subtotal === 0 ? 0 : 1200;
 
             $order = Order::query()->create([
@@ -51,11 +61,14 @@ class OrderService
                 'shipping_postal_code' => $customer['shipping_postal_code'],
                 'shipping_country' => $customer['shipping_country'],
                 'subtotal' => $this->amount($subtotal),
-                'discount' => '0.00',
+                'discount' => $this->amount($couponDiscount),
                 'tax' => '0.00',
                 'shipping' => $this->amount($shipping),
+                'coupon_id' => $coupon?->id,
+                'coupon_code' => $coupon?->code,
+                'coupon_discount_percent' => $coupon?->discount_percent,
                 'shipping_discount' => '0.00',
-                'total' => $this->amount($subtotal + $shipping),
+                'total' => $this->amount($subtotal - $couponDiscount + $shipping),
                 'notes' => $customer['notes'] ?? null,
             ]);
 
@@ -69,7 +82,7 @@ class OrderService
                 $shippingDiscount = $this->wallet->redeemForOrder($user, $order, $coinsToRedeem);
                 $order->update([
                     'shipping_discount' => $this->amount($shippingDiscount),
-                    'total' => $this->amount($subtotal + $shipping - $shippingDiscount),
+                    'total' => $this->amount($subtotal - $couponDiscount + $shipping - $shippingDiscount),
                 ]);
             }
 

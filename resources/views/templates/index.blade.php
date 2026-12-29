@@ -64,29 +64,22 @@
       <a href="#collection"><span>01</span><strong>FREE SHIPPING</strong><small>On orders over ৳150</small><b>↗</b></a>
       <a href="#collection"><span>02</span><strong>MADE FOR COLD</strong><small>Meet your winter uniform</small><b>↗</b></a>
       <a href="#story"><span>03</span><strong>BETTER MATERIALS</strong><small>Thoughtful by nature</small><b>↗</b></a>
+      <a href="#story"><span>03</span><strong>BETTER MATERIALS</strong><small>Thoughtful by nature</small><b>↗</b></a>
     </section>
 
-    <section class="intro" id="story">
-      <p class="eyebrow">NOT JUST ANOTHER LAYER</p>
-      <h2>Big comfort.<br><em>Zero compromise.</em></h2>
-      <p>Thoughtful insulation, considered details and a silhouette made to move. Meet your new cold-weather uniform.</p>
-    </section>
+
 
     <section class="categories" id="categories">
       <div class="section-head"><div><p class="eyebrow">START WITH THE RIGHT LAYER</p><h2>Shop by <em>feeling.</em></h2></div><p>Made for every forecast.<br>Find the one that feels like you.</p></div>
       <div class="category-grid">
-        <a class="category-card category-light" href="#collection">
-          <img src="assets/img/front.png" alt="The Cloud puffer jacket, front view">
-          <span>01 / LIGHT & EASY</span><strong>The everyday layer</strong><b>SHOP THE CLOUD ↗</b>
-        </a>
-        <a class="category-card category-ready" href="#collection">
-          <img src="assets/img/side.png" alt="The Alpine puffer jacket, side view">
-          <span>02 / WEATHER READY</span><strong>For colder days</strong><b>SHOP THE ALPINE ↗</b>
-        </a>
-        <a class="category-card category-outside" href="#collection">
-          <img src="assets/img/back.jpg" alt="Puffer jacket, back view">
-          <span>03 / BUILT TO ROAM</span><strong>Made to move</strong><b>SHOP THE FIELD ↗</b>
-        </a>
+        @foreach ($categories as $category)
+          <a class="category-card {{ ['category-light', 'category-ready', 'category-outside'][$loop->index % 3] }}" href="{{ route('shop', ['category' => $category->slug]) }}">
+            <img src="{{ $category->image ? Illuminate\Support\Facades\Storage::disk('public')->url($category->image) : asset('assets/img/front.png') }}" alt="{{ $category->title }}">
+            <span>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ Illuminate\Support\Str::upper($category->title) }}</span>
+            <strong>{{ $category->note ?: $category->title }}</strong>
+            <b>SHOP {{ Illuminate\Support\Str::upper($category->title) }} ↗</b>
+          </a>
+        @endforeach
       </div>
     </section>
 

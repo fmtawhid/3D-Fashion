@@ -22,6 +22,12 @@
         </article>
       </section>
       <aside class="grid gap-5">
+        @if ($order->coupon_code !== null)
+          <article class="rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft">
+            <h2 class="font-semibold">Coupon applied</h2>
+            <p class="mt-2 text-sm text-[#686970]">{{ $order->coupon_code }} · {{ number_format((float) $order->coupon_discount_percent, 2) }}% off (৳{{ number_format((float) $order->discount, 2) }})</p>
+          </article>
+        @endif
         <article class="rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft">
           <h2 class="font-semibold">Status</h2><p class="mt-2 text-lg font-bold capitalize">{{ $order->status === 'shipped' ? 'On the Way' : $order->status }}</p>
           @if (! in_array($order->status, ['cancelled', 'refunded'], true))

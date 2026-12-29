@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 #[Fillable([
     'user_id',
     'warehouse_id',
+    'coupon_id',
+    'coupon_code',
+    'coupon_discount_percent',
     'created_by',
     'order_number',
     'confirmation_token',
@@ -48,6 +51,7 @@ class Order extends Model
             'tax' => 'decimal:2',
             'shipping' => 'decimal:2',
             'shipping_discount' => 'decimal:2',
+            'coupon_discount_percent' => 'decimal:2',
             'total' => 'decimal:2',
         ];
     }
@@ -60,6 +64,11 @@ class Order extends Model
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     public function creator(): BelongsTo

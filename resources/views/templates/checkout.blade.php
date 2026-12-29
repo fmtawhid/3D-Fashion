@@ -6,7 +6,7 @@
     <p class="eyebrow">A FEW DETAILS AND YOU’RE THERE</p>
     <h1 class="page-heading">Checkout.</h1>
     <div class="mt-10 grid items-start gap-12 lg:grid-cols-[1fr_360px]">
-      <form class="grid gap-8" method="POST" action="{{ route('checkout.store') }}">
+      <form id="checkout-form" class="grid gap-8" method="POST" action="{{ route('checkout.store') }}">
         @csrf
         <section class="grid gap-4">
           <h2 class="text-xl font-medium">Contact</h2>
@@ -54,6 +54,7 @@
         </fieldset>
         @error('items')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
         @error('stock')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+
         @if ($coinSummary !== null)
           <section class="grid gap-3 border-t border-black/15 pt-5">
             <h2 class="text-xl font-medium">Loyalty wallet</h2>
@@ -97,13 +98,22 @@
             </li>
           @endforeach
         </ul>
+        <section class="mt-5 grid gap-2">
+          <h3 class="text-sm font-medium">Coupon</h3>
+          <label class="grid gap-2 text-xs font-semibold">Coupon code <span class="font-normal text-stone-500">(optional)</span>
+            <input id="coupon-code" form="checkout-form" class="border border-black/15 bg-transparent px-4 py-3 text-sm font-normal uppercase" name="coupon_code" value="{{ old('coupon_code') }}" maxlength="50" autocomplete="off" autocapitalize="characters" aria-describedby="coupon-feedback">
+          </label>
+          @error('coupon_code')<p role="alert" class="text-sm text-red-700">{{ $message }}</p>@enderror
+          <p id="coupon-feedback" class="text-xs leading-5 text-stone-500" aria-live="polite"></p>
+        </section>
         <dl class="mt-5 grid gap-4 text-sm">
           <div class="flex justify-between"><dt>Subtotal</dt><dd>৳{{ $totals['subtotal'] }}</dd></div>
+          <div id="coupon-discount-row" class="hidden flex justify-between"><dt>Coupon discount</dt><dd id="checkout-coupon-discount">-৳0.00</dd></div>
           <div class="flex justify-between"><dt>Shipping</dt><dd>{{ $totals['shipping'] === '0.00' ? 'Free' : '৳'.$totals['shipping'] }}</dd></div>
           @if ($coinSummary !== null)
             <div class="flex justify-between"><dt>Coin shipping discount</dt><dd id="checkout-shipping-discount">-৳{{ $coinSummary['shipping_discount'] }}</dd></div>
           @endif
-          <div class="flex justify-between border-t border-black/15 pt-4 text-base font-semibold"><dt>Total</dt><dd id="checkout-total" data-base-total-cents="{{ (int) round((float) $totals['total'] * 100) }}">৳{{ number_format((float) $totals['total'] - (float) ($coinSummary['shipping_discount'] ?? 0), 2, '.', '') }}</dd></div>
+          <div class="flex justify-between border-t border-black/15 pt-4 text-base font-semibold"><dt>Total</dt><dd id="checkout-total" data-base-total-cents="{{ (int) round((float) $totals['total'] * 100) }}" data-coupon-discount-cents="0">৳{{ number_format((float) $totals['total'] - (float) ($coinSummary['shipping_discount'] ?? 0), 2, '.', '') }}</dd></div>
         </dl>
         <a class="mt-6 inline-block text-xs text-stone-600" href="{{ route('cart') }}">← Return to bag</a>
       </aside>
@@ -113,24 +123,140 @@
     const loyaltyCoinsInput = document.querySelector('[data-loyalty-coins]');
     const loyaltyDiscount = document.querySelector('#checkout-shipping-discount');
     const checkoutTotal = document.querySelector('#checkout-total');
+    const couponInput = document.querySelector('#coupon-code');
+    const couponDiscountRow = document.querySelector('#coupon-discount-row');
+    const couponDiscount = document.querySelector('#checkout-coupon-discount');
+    const couponFeedback = document.querySelector('#coupon-feedback');
+    const couponPreviewUrl = @json(route('checkout.coupon.preview'));
+    let couponPreviewTimer;
+    let couponPreviewController;
+    let couponRequestVersion = 0;
 
-    if (loyaltyCoinsInput && loyaltyDiscount && checkoutTotal) {
-      const updateLoyaltyTotals = () => {
+    const updateCheckoutTotals = () => {
+      let shippingDiscountCents = 0;
+
+      if (loyaltyCoinsInput && loyaltyDiscount) {
         const coins = Math.min(
           Number(loyaltyCoinsInput.dataset.maxCoins),
           Math.max(0, Number.parseInt(loyaltyCoinsInput.value, 10) || 0),
         );
-        const discountCents = Math.min(
+        shippingDiscountCents = Math.min(
           Number(loyaltyCoinsInput.dataset.shippingCents),
           Math.floor(coins * Number(loyaltyCoinsInput.dataset.rateAmountCents) / Number(loyaltyCoinsInput.dataset.rateCoins)),
         );
-        const totalCents = Number(checkoutTotal.dataset.baseTotalCents) - discountCents;
-        loyaltyDiscount.textContent = `-৳${(discountCents / 100).toFixed(2)}`;
-        checkoutTotal.textContent = `৳${(totalCents / 100).toFixed(2)}`;
-      };
+        loyaltyDiscount.textContent = `-৳${(shippingDiscountCents / 100).toFixed(2)}`;
+      }
 
-      loyaltyCoinsInput.addEventListener('input', updateLoyaltyTotals);
-      updateLoyaltyTotals();
+      if (checkoutTotal) {
+        const couponDiscountCents = Number(checkoutTotal.dataset.couponDiscountCents) || 0;
+        const totalCents = Number(checkoutTotal.dataset.baseTotalCents) - couponDiscountCents - shippingDiscountCents;
+        checkoutTotal.textContent = `৳${(totalCents / 100).toFixed(2)}`;
+      }
+    };
+
+    if (loyaltyCoinsInput) {
+      loyaltyCoinsInput.addEventListener('input', updateCheckoutTotals);
     }
+
+    if (couponInput && couponDiscountRow && couponDiscount && couponFeedback && checkoutTotal) {
+      couponInput.addEventListener('input', () => {
+        window.clearTimeout(couponPreviewTimer);
+        couponRequestVersion++;
+        couponPreviewController?.abort();
+        checkoutTotal.dataset.couponDiscountCents = '0';
+        couponDiscountRow.classList.add('hidden');
+        couponFeedback.textContent = '';
+        couponFeedback.classList.remove('text-red-700', 'text-green-700', 'text-stone-500');
+        updateCheckoutTotals();
+
+        const code = couponInput.value.trim();
+
+        if (code === '') {
+          return;
+        }
+
+        couponFeedback.textContent = 'Checking coupon...';
+        couponFeedback.classList.add('text-stone-500');
+        const requestVersion = couponRequestVersion;
+
+        couponPreviewTimer = window.setTimeout(async () => {
+          couponPreviewController = new AbortController();
+
+          try {
+            const csrfToken = document.querySelector('#checkout-form input[name="_token"]')?.value;
+
+            if (!csrfToken) {
+              throw new Error('Unable to verify this coupon. Please refresh the page and try again.');
+            }
+
+            const response = await fetch(couponPreviewUrl, {
+              method: 'POST',
+              headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+              },
+              body: JSON.stringify({ coupon_code: code }),
+              signal: couponPreviewController.signal,
+            });
+            let result = null;
+
+            try {
+              result = await response.json();
+            } catch {
+              result = null;
+            }
+
+            if (!response.ok) {
+              throw new Error(result?.errors?.coupon_code?.[0] ?? 'Could not validate coupon. Please try again.');
+            }
+
+            if (requestVersion !== couponRequestVersion) {
+              return;
+            }
+
+            if (result === null || typeof result.code !== 'string') {
+              throw new Error('Could not validate coupon. Please try again.');
+            }
+
+            const discountCents = Number(result.discount_cents);
+            const discountPercent = Number(result.discount_percent);
+
+            if (
+              !Number.isFinite(discountCents)
+              || discountCents < 0
+              || !Number.isFinite(discountPercent)
+            ) {
+              throw new Error('Could not validate coupon. Please try again.');
+            }
+
+            checkoutTotal.dataset.couponDiscountCents = String(discountCents);
+            couponDiscount.textContent = `-৳${(discountCents / 100).toFixed(2)}`;
+            couponDiscountRow.classList.remove('hidden');
+            couponInput.value = result.code;
+            couponFeedback.textContent = `Coupon ${result.code} applied (${discountPercent.toFixed(2)}% off).`;
+            couponFeedback.classList.remove('text-stone-500');
+            couponFeedback.classList.add('text-green-700');
+            updateCheckoutTotals();
+          } catch (error) {
+            if (error instanceof Error && error.name === 'AbortError') {
+              return;
+            }
+
+            if (requestVersion !== couponRequestVersion) {
+              return;
+            }
+
+            couponFeedback.textContent = error instanceof Error
+              ? error.message
+              : 'Could not validate coupon. Please try again.';
+            couponFeedback.classList.remove('text-stone-500');
+            couponFeedback.classList.add('text-red-700');
+          }
+        }, 350);
+      });
+    }
+
+    updateCheckoutTotals();
   </script>
 @endsection

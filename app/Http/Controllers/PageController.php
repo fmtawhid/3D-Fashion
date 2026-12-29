@@ -20,7 +20,12 @@ class PageController extends Controller
             ->limit(3)
             ->get();
 
-        return view('templates.index', compact('featuredProducts'));
+        $categories = Category::query()
+            ->whereHas('products', fn ($query) => $query->where('status', 'active'))
+            ->orderBy('title')
+            ->get();
+
+        return view('templates.index', compact('featuredProducts', 'categories'));
     }
 
     public function shop(Request $request): View

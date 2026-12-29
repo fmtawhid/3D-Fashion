@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreAttributeRequest;
 use App\Models\Attribute;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -13,11 +14,24 @@ use Illuminate\View\View;
 
 class AttributeController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $attributes = Attribute::query()->withCount('values')->orderBy('name')->paginate(15);
+        $search = $request->string('search')->trim()->toString();
 
-        return view('admin.attributes.index', compact('attributes'));
+        $attributes = Attribute::query()
+            ->withCount('values')
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('slug', 'like', '%'.$search.'%')
+                        ->orWhere('type', 'like', '%'.$search.'%');
+                });
+            })
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.attributes.index', compact('attributes', 'search'));
     }
 
     public function create(): View

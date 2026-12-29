@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class StoreOnlineOrderRequest extends FormRequest
 {
@@ -12,6 +13,15 @@ class StoreOnlineOrderRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $couponCode = $this->input('coupon_code');
+
+        if (is_string($couponCode)) {
+            $this->merge(['coupon_code' => Str::upper(trim($couponCode))]);
+        }
     }
 
     /**
@@ -31,6 +41,7 @@ class StoreOnlineOrderRequest extends FormRequest
             'shipping_country' => ['required', 'string', 'max:255'],
             'payment_method' => ['required', 'in:cod'],
             'coins_to_redeem' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'coupon_code' => ['nullable', 'string', 'max:50', 'regex:/\A[A-Z0-9_-]+\z/'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
