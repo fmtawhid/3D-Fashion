@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -23,6 +24,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        View::composer('*', function (ViewInstance $view): void {
+            $attributes = request()->attributes;
+
+            if (! $attributes->has('siteSetting')) {
+                $attributes->set('siteSetting', Setting::query()->first());
+            }
+
+            $view->with('siteSetting', $attributes->get('siteSetting'));
+        });
+
         View::composer('layouts.admin-master', function (ViewInstance $view): void {
             $user = Auth::user();
 
@@ -33,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
-            $view->with('adminNotifications', $user->notifications()->latest()->limit(5)->get())
+            $view->with('adminNotifications', $user->notifications()->latest()->get())
                 ->with('adminUnreadNotificationCount', $user->unreadNotifications()->count());
         });
     }

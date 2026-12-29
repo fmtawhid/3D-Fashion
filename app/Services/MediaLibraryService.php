@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Category;
 use App\Models\MediaAsset;
 use App\Models\ProductImage;
+use App\Models\ProductReview;
+use App\Models\Rack;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -159,6 +161,8 @@ class MediaLibraryService
         return ProductImage::query()->where('path', $path)->exists()
             || DB::table('attribute_value_product')->where('image_path', $path)->exists()
             || Category::query()->where('image', $path)->exists()
+            || ProductReview::query()->where('image_path', $path)->exists()
+            || Rack::query()->where('image_one', $path)->orWhere('image_two', $path)->exists()
             || User::query()->where('image', $path)->exists()
             || Setting::query()->where('logo', $path)->orWhere('favicon', $path)->exists();
     }
@@ -169,7 +173,7 @@ class MediaLibraryService
 
         if ($this->isReferenced($path)) {
             throw ValidationException::withMessages([
-                'path' => 'This image is in use. Remove it from every product, category, customer, and store setting before deleting it.',
+                'path' => 'This image is in use. Remove it from every product, review, rack, category, customer, and store setting before deleting it.',
             ]);
         }
 
@@ -202,6 +206,9 @@ class MediaLibraryService
             ProductImage::query()->distinct()->pluck('path')->all(),
             DB::table('attribute_value_product')->whereNotNull('image_path')->distinct()->pluck('image_path')->all(),
             Category::query()->whereNotNull('image')->distinct()->pluck('image')->all(),
+            ProductReview::query()->whereNotNull('image_path')->distinct()->pluck('image_path')->all(),
+            Rack::query()->whereNotNull('image_one')->distinct()->pluck('image_one')->all(),
+            Rack::query()->whereNotNull('image_two')->distinct()->pluck('image_two')->all(),
             User::query()->whereNotNull('image')->distinct()->pluck('image')->all(),
             Setting::query()->whereNotNull('logo')->distinct()->pluck('logo')->all(),
             Setting::query()->whereNotNull('favicon')->distinct()->pluck('favicon')->all(),

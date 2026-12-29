@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OriLove Team — @yield('title', 'Dashboard')</title>
+  <title>{{ $siteSetting?->name ?? config('app.name') }} — @yield('title', 'Dashboard')</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -58,7 +58,7 @@
       <span class="grid h-9 w-9 place-items-center rounded-xl border-2 border-[#33343a] text-[#33343a]">
         <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
       </span>
-      <span class="text-[16px] font-semibold tracking-tight">OriLove Team</span>
+      <span class="text-[16px] font-semibold tracking-tight">{{ $siteSetting?->name ?? config('app.name') }}</span>
     </a>
 
     <nav class="mt-7 flex-1 space-y-1 overflow-y-auto" aria-label="Main navigation">
@@ -66,8 +66,8 @@
         <i class="fa-solid fa-table-columns w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Dashboard
       </a>
       <a href="{{ route('admin.media.index') }}" class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-photo-film w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Media library</a>
-      <details class="nav-group" @if (request()->routeIs('admin.products.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*')) open @endif>
-        <summary class="nav-link {{ request()->routeIs('admin.products.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium">
+      <details class="nav-group" @if (request()->routeIs('admin.products.*') || request()->routeIs('admin.racks.*') || request()->routeIs('admin.reviews.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*')) open @endif>
+        <summary class="nav-link {{ request()->routeIs('admin.products.*') || request()->routeIs('admin.racks.*') || request()->routeIs('admin.reviews.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium">
           <i class="fa-solid fa-box-open w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>
           <span class="flex-1">Products</span>
           <i class="nav-chevron fa-solid fa-chevron-down text-xs text-[#92949b]" aria-hidden="true"></i>
@@ -75,6 +75,8 @@
         <div class="nav-submenu">
           <div class="ml-5 mt-1 space-y-1 border-l border-[#e7e7ea] pl-3">
             <a href="{{ route('admin.products.index') }}" class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-list w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Product list</a>
+            <a href="{{ route('admin.racks.index') }}" class="nav-link {{ request()->routeIs('admin.racks.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-boxes-stacked w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Racks</a>
+            <a href="{{ route('admin.reviews.index') }}" class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-star w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Product reviews</a>
             <a href="{{ route('admin.categories.index') }}" class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-layer-group w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Categories</a>
             <a href="{{ route('admin.attributes.index') }}" class="nav-link {{ request()->routeIs('admin.attributes.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#34353a]"><i class="fa-solid fa-tags w-[17px] text-center text-[#92949b]" aria-hidden="true"></i>Attributes</a>
           </div>
@@ -94,6 +96,8 @@
         </div>
       </details>
       <a href="{{ route('admin.orders.index') }}" class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-receipt w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Orders</a>
+      <a href="{{ route('admin.reviews.index') }}" class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-star w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Reviews</a>
+      <a href="{{ route('admin.notifications.index') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-bell w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Notifications</a>
       <a href="{{ route('admin.coupons.index') }}" class="nav-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-ticket w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Coupons</a>
       <a href="{{ route('admin.pos.index') }}" class="nav-link {{ request()->routeIs('admin.pos.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-cash-register w-[18px] text-center text-[#92949b]" aria-hidden="true"></i>Point of sale</a>
       <details class="nav-group" @if (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.warehouses.*') || request()->routeIs('admin.purchases.*')) open @endif>
@@ -132,8 +136,7 @@
           <input id="searchInput" type="search" placeholder="Type here..." class="h-10 w-full bg-transparent text-[13px] outline-none placeholder:text-[#a1a2a8]" />
         </label>
         <a class="rounded-lg border border-[#df4775] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#d83e70] transition hover:bg-pink-50" href="{{ route('admin.pos.index') }}">Pos View</a>
-        <button class="hidden items-center gap-2 rounded-lg border border-[#dedee2] bg-white px-3 py-2 text-[12px] font-semibold sm:flex"><i class="fa-solid fa-star text-amber-500" aria-hidden="true"></i>Star <span class="border-l border-[#e5e5e8] pl-2 font-medium">12,184</span></button>
-        <button class="hidden text-[#777981] hover:text-[#25262b] sm:block" aria-label="Settings"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+        <a href="{{ route('admin.settings.edit') }}" class="hidden text-[#777981] hover:text-[#25262b] sm:block" aria-label="Settings"><i class="fa-solid fa-gear" aria-hidden="true"></i></a>
         <div class="relative" id="admin-notifications">
           <button
             id="notification-toggle"
@@ -151,7 +154,7 @@
           <section id="notification-menu" class="notification-menu absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[#e7e7ea] bg-white shadow-float" aria-label="Recent notifications">
             <div class="flex items-center justify-between border-b border-[#ededf0] px-4 py-3">
               <h2 class="text-sm font-semibold">Notifications</h2>
-              <span class="text-xs text-[#737783]">{{ $adminUnreadNotificationCount }} unread</span>
+              <a href="{{ route('admin.notifications.index') }}" class="text-xs font-semibold text-[#737783] underline-offset-4 hover:underline">View all · {{ $adminUnreadNotificationCount }} unread</a>
             </div>
             <div class="max-h-80 overflow-y-auto">
               @forelse ($adminNotifications as $notification)
@@ -169,13 +172,49 @@
             </div>
           </section>
         </div>
-        <form method="POST" action="{{ route('logout') }}">
-          @csrf
-          <button type="submit" class="flex items-center gap-2 rounded-lg border border-[#dedee2] bg-white px-3 py-2 text-[12px] font-semibold text-[#777981] transition hover:border-[#df4775] hover:text-[#d83e70] focus:outline-none focus:ring-2 focus:ring-[#df4775]/30">
-            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-            <span>Log out</span>
+        <div class="relative" id="admin-account">
+          <button
+            id="account-toggle"
+            class="flex h-10 items-center gap-2 rounded-lg border border-[#dedee2] bg-white px-3 text-sm font-semibold text-[#55565d] transition hover:border-[#bfc0c6] hover:text-[#25262b]"
+            type="button"
+            aria-label="Open account menu"
+            aria-expanded="false"
+            aria-controls="account-menu"
+          >
+            <i class="fa-solid fa-circle-user text-lg" aria-hidden="true"></i>
+            <span class="hidden max-w-32 truncate sm:block">{{ auth()->user()->name }}</span>
+            <i class="fa-solid fa-chevron-down text-[10px]" aria-hidden="true"></i>
           </button>
-        </form>
+          <section id="account-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-64 overflow-hidden rounded-xl border border-[#e7e7ea] bg-white shadow-float" aria-label="Account menu">
+            <div class="border-b border-[#f0f0f2] px-4 py-3">
+              <p class="truncate text-sm font-semibold text-[#25262b]">{{ auth()->user()->name }}</p>
+              <p class="truncate text-xs text-[#85868d]">{{ auth()->user()->email }}</p>
+            </div>
+            <nav class="grid gap-1 p-2" aria-label="Account links">
+              <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[#55565d] hover:bg-[#f7f7f8] hover:text-[#25262b]">
+                <i class="fa-solid fa-user-gear w-4 text-center text-[#85868d]" aria-hidden="true"></i>Profile
+              </a>
+              <a href="{{ route('admin.notifications.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[#55565d] hover:bg-[#f7f7f8] hover:text-[#25262b]">
+                <i class="fa-solid fa-bell w-4 text-center text-[#85868d]" aria-hidden="true"></i>Notifications
+                @if ($adminUnreadNotificationCount > 0)
+                  <span class="ml-auto rounded-full bg-[#fff0f4] px-2 py-0.5 text-xs font-semibold text-[#d83e70]">{{ $adminUnreadNotificationCount > 99 ? '99+' : $adminUnreadNotificationCount }}</span>
+                @endif
+              </a>
+              <a href="{{ route('admin.orders.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[#55565d] hover:bg-[#f7f7f8] hover:text-[#25262b]">
+                <i class="fa-solid fa-receipt w-4 text-center text-[#85868d]" aria-hidden="true"></i>Orders
+              </a>
+              <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[#55565d] hover:bg-[#f7f7f8] hover:text-[#25262b]">
+                <i class="fa-solid fa-gear w-4 text-center text-[#85868d]" aria-hidden="true"></i>Settings
+              </a>
+            </nav>
+            <form method="POST" action="{{ route('logout') }}" class="border-t border-[#f0f0f2] p-2">
+              @csrf
+              <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#d83e70] hover:bg-pink-50">
+                <i class="fa-solid fa-right-from-bracket w-4 text-center" aria-hidden="true"></i>Log out
+              </button>
+            </form>
+          </section>
+        </div>
       </div>
     </header>
     @yield('content')
@@ -208,6 +247,31 @@
         if (event.key === 'Escape') {
           notificationToggle.setAttribute('aria-expanded', 'false');
           notificationMenu.classList.add('hidden');
+        }
+      });
+    }
+
+    const accountToggle = document.getElementById('account-toggle');
+    const accountMenu = document.getElementById('account-menu');
+    const accountContainer = document.getElementById('admin-account');
+    if (accountToggle && accountMenu && accountContainer) {
+      accountToggle.addEventListener('click', () => {
+        const isExpanded = accountToggle.getAttribute('aria-expanded') === 'true';
+        accountToggle.setAttribute('aria-expanded', String(!isExpanded));
+        accountMenu.classList.toggle('hidden', isExpanded);
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!accountContainer.contains(event.target)) {
+          accountToggle.setAttribute('aria-expanded', 'false');
+          accountMenu.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          accountToggle.setAttribute('aria-expanded', 'false');
+          accountMenu.classList.add('hidden');
         }
       });
     }

@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\ProductReview;
 use App\Models\PurchaseItem;
 use App\Services\MediaLibraryService;
 use Illuminate\Database\Eloquent\Collection;
@@ -28,7 +29,7 @@ class ProductController extends Controller
         $search = $request->string('search')->trim()->toString();
 
         $products = Product::query()
-            ->with(['category', 'images' => fn ($query) => $query->where('is_primary', true)])
+            ->with(['category', 'images'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('name', 'like', '%'.$search.'%')
@@ -150,10 +151,12 @@ class ProductController extends Controller
         if (
             $product->stockMovements()->exists()
             || $product->warehouses()->exists()
+            || $product->racks()->exists()
+            || ProductReview::query()->where('product_id', $product->id)->exists()
             || OrderItem::query()->where('product_id', $product->id)->exists()
             || PurchaseItem::query()->where('product_id', $product->id)->exists()
         ) {
-            return back()->with('error', 'Products with inventory history cannot be deleted. Archive the product instead.');
+            return back()->with('error', 'Products with inventory history, racks, or reviews cannot be deleted. Archive the product instead.');
         }
 
         $imagePaths = $product->images()->pluck('path')->all();

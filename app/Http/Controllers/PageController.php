@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Rack;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,12 +13,43 @@ class PageController extends Controller
 {
     public function index(): View
     {
-        $featuredProducts = Product::query()
+        $productRelations = ['category', 'images', 'attributeValues'];
+        $salesStatuses = ['confirmed', 'processing', 'shipped', 'delivered'];
+        $hasCompletedSale = fn ($query) => $query->whereHas(
+            'order',
+            fn ($orders) => $orders->whereIn('status', $salesStatuses),
+        );
+
+        $bestSellingProducts = Product::query()
             ->where('status', 'active')
-            ->with(['category', 'images', 'attributeValues'])
-            ->orderByDesc('is_featured')
+            ->whereHas('orderItems', $hasCompletedSale)
+            ->with($productRelations)
+            ->withSum(['orderItems as sales_quantity' => $hasCompletedSale], 'quantity')
+            ->orderByDesc('sales_quantity')
             ->latest()
-            ->limit(3)
+            ->limit(8)
+            ->get();
+
+        $recentProducts = Product::query()
+            ->where('status', 'active')
+            ->with($productRelations)
+            ->latest()
+            ->limit(8)
+            ->get();
+
+        $hasApprovedRating = fn ($query) => $query
+            ->where('status', 'approved')
+            ->whereNotNull('rating');
+        $topRatedProducts = Product::query()
+            ->where('status', 'active')
+            ->whereHas('reviews', $hasApprovedRating)
+            ->with($productRelations)
+            ->withAvg(['reviews as reviews_avg_rating' => $hasApprovedRating], 'rating')
+            ->withCount(['reviews as reviews_count' => $hasApprovedRating])
+            ->orderByDesc('reviews_avg_rating')
+            ->orderByDesc('reviews_count')
+            ->latest()
+            ->limit(8)
             ->get();
 
         $categories = Category::query()
@@ -25,7 +57,18 @@ class PageController extends Controller
             ->orderBy('title')
             ->get();
 
-        return view('templates.index', compact('featuredProducts', 'categories'));
+        $rack = Rack::query()
+            ->with('product')
+            ->whereHas('product', fn ($query) => $query->where('status', 'active'))
+            ->orderBy('name')
+            ->get();
+        return view('templates.index', compact(
+            'bestSellingProducts',
+            'categories',
+            'rack',
+            'recentProducts',
+            'topRatedProducts',
+        ));
     }
 
     public function shop(Request $request): View

@@ -49,6 +49,35 @@ class OrderController extends Controller
         return view('admin.orders.show', compact('order'));
     }
 
+    public function invoice(Order $order): View
+    {
+        $orders = collect([$order->load('items')]);
+
+        return view('admin.orders.print', [
+            'orders' => $orders,
+            'returnUrl' => route('admin.orders.show', $order),
+        ]);
+    }
+
+    public function bulkPrint(Request $request): View
+    {
+        $validated = $request->validate([
+            'order_ids' => ['required', 'array', 'min:1', 'max:20'],
+            'order_ids.*' => ['required', 'integer', 'distinct', 'exists:orders,id'],
+        ]);
+
+        $orders = Order::query()
+            ->with('items')
+            ->whereKey($validated['order_ids'])
+            ->latest()
+            ->get();
+
+        return view('admin.orders.print', [
+            'orders' => $orders,
+            'returnUrl' => route('admin.orders.index'),
+        ]);
+    }
+
     public function updateStatus(Request $request, Order $order, OrderService $orders): RedirectResponse
     {
         $validated = $request->validate([

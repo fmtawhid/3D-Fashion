@@ -4,7 +4,18 @@
   <div class="px-5 pb-10 pt-7 md:px-8 xl:px-10">
     @if (session('success'))<p role="status" class="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</p>@endif
     @if ($errors->any())<div role="alert" class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
-    <div class="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm uppercase text-[#85868d]">{{ $order->channel }} sale · {{ $order->created_at->format('M j, Y H:i') }}</p><h1 class="text-[27px] font-bold tracking-tight">{{ $order->order_number }}</h1></div><a href="{{ route('admin.orders.index') }}" class="rounded-lg border border-[#dedee2] bg-white px-4 py-2.5 text-sm font-semibold">All orders</a></div>
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-sm uppercase text-[#85868d]">{{ $order->channel }} sale · {{ $order->created_at->format('M j, Y H:i') }}</p>
+        <h1 class="text-[27px] font-bold tracking-tight">{{ $order->order_number }}</h1>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{{ route('admin.orders.index') }}" class="rounded-lg border border-[#dedee2] bg-white px-4 py-2.5 text-sm font-semibold">All orders</a>
+        <a href="{{ route('admin.orders.invoice', $order) }}" class="inline-flex items-center gap-2 rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white">
+          <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>Invoice / Print
+        </a>
+      </div>
+    </div>
     <div class="grid items-start gap-5 xl:grid-cols-[1fr_340px]">
       <section class="grid gap-5">
         <article class="overflow-hidden rounded-xl border border-[#e8e8eb] bg-white shadow-soft">

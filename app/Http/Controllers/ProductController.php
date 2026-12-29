@@ -18,6 +18,22 @@ class ProductController extends Controller
             ->where('status', 'active')
             ->with(['category', 'images', 'attributeValues.attribute'])
             ->firstOrFail();
+        $approvedReviews = $product->reviews()
+            ->where('status', 'approved')
+            ->with('user')
+            ->latest()
+            ->paginate(10);
+        $ratingAverage = $product->reviews()
+            ->where('status', 'approved')
+            ->whereNotNull('rating')
+            ->avg('rating');
+        $ratingCount = $product->reviews()
+            ->where('status', 'approved')
+            ->whereNotNull('rating')
+            ->count();
+        $currentReview = auth()->user()
+            ? $product->reviews()->where('user_id', auth()->id())->first()
+            : null;
         $warehouse = Warehouse::default();
         $stock = $product->warehouses()
             ->whereKey($warehouse->id)
@@ -43,6 +59,15 @@ class ProductController extends Controller
             ->values()
             ->all();
 
-        return view('templates.product-details', compact('product', 'stock', 'attributeGroups', 'galleryImages'));
+        return view('templates.product-details', compact(
+            'product',
+            'stock',
+            'attributeGroups',
+            'galleryImages',
+            'approvedReviews',
+            'ratingAverage',
+            'ratingCount',
+            'currentReview',
+        ));
     }
 }

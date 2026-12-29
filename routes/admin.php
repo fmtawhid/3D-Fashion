@@ -11,7 +11,9 @@ use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\PurchaseController;
+use App\Http\Controllers\Admin\RackController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\WarehouseController;
@@ -26,11 +28,18 @@ Route::middleware(['auth', 'admin'])
         Route::post('media', [MediaController::class, 'store'])->name('media.store');
         Route::delete('media', [MediaController::class, 'destroy'])->name('media.destroy');
         Route::resource('products', ProductController::class);
+        Route::get('reviews', [ProductReviewController::class, 'index'])->name('reviews.index');
+        Route::patch('reviews/{review}/status', [ProductReviewController::class, 'updateStatus'])->name('reviews.status');
+        Route::delete('reviews/{review}', [ProductReviewController::class, 'destroy'])->name('reviews.destroy');
+        Route::resource('racks', RackController::class);
         Route::resource('attributes', AttributeController::class);
         Route::resource('suppliers', SupplierController::class);
         Route::resource('purchases', PurchaseController::class);
         Route::post('purchases/{purchase}/confirm', [PurchaseController::class, 'confirm'])->name('purchases.confirm');
+        Route::post('orders/bulk-print', [OrderController::class, 'bulkPrint'])->name('orders.bulk-print');
+        Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
         Route::resource('orders', OrderController::class)->only(['index', 'show']);
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
             ->name('notifications.read');
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');

@@ -29,11 +29,11 @@
             <thead class="bg-[#fafafa] text-xs font-bold uppercase tracking-wider text-[#85868d]"><tr><th class="px-5 py-3">Product</th><th class="px-5 py-3">Category</th><th class="px-5 py-3">SKU</th><th class="px-5 py-3">Price</th><th class="px-5 py-3">Stock</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Actions</th></tr></thead>
             <tbody class="divide-y divide-[#f0f0f2]">
               @foreach ($products as $product)
-                @php($image = $product->images->first())
+                @php($image = $product->images->firstWhere('is_primary', true) ?? $product->images->first())
                 <tr>
                   <td class="px-5 py-4">
                     <div class="flex items-center gap-3">
-                      @if ($image)<img class="h-11 w-11 rounded-lg object-cover" src="{{ Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="">@endif
+                      <img class="h-11 w-11 rounded-lg object-cover" src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}" alt="{{ $product->name }}">
                       <a class="font-semibold text-[#34353a] underline-offset-4 hover:underline" href="{{ route('admin.products.show', $product) }}">{{ $product->name }}</a>
                     </div>
                   </td>

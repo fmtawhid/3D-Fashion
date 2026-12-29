@@ -6,6 +6,7 @@
     'label' => 'Choose image',
     'oldKey' => null,
     'disabled' => false,
+    'showDetails' => true,
 ])
 
 @php
@@ -30,18 +31,18 @@
       @if ($previewImage) src="{{ $previewImage['url'] }}" alt="{{ $previewImage['name'] }}" @endif
     >
     <div class="min-w-0 flex-1">
-      <p data-media-selected-name aria-live="polite" class="truncate text-sm font-semibold text-[#34353a]">
+      <p data-media-selected-name title="{{ $multiple ? '' : ($previewImage['name'] ?? '') }}" aria-live="polite" class="truncate text-sm font-semibold text-[#34353a]">
         @if ($multiple)
           {{ $selectedImages->isEmpty() ? 'No images selected' : $selectedImages->count().' images selected' }}
         @else
-          {{ $previewImage['name'] ?? 'No image selected' }}
+          {{ Illuminate\Support\Str::limit($previewImage['name'] ?? 'No image selected', 24) }}
         @endif
       </p>
-      <p data-media-selected-detail class="mt-1 truncate text-xs text-[#85868d]">
+      <p data-media-selected-detail title="{{ $previewImage['path'] ?? '' }}" class="{{ $showDetails ? '' : 'hidden' }} mt-1 truncate text-xs text-[#85868d]">
         @if ($multiple && $previewImage)
-          {{ $previewImage['name'] }}
+          {{ Illuminate\Support\Str::limit($previewImage['name'], 24) }}
         @elseif (! $multiple && $previewImage)
-          {{ $previewImage['path'] }}
+          {{ Illuminate\Support\Str::limit($previewImage['path'], 40) }}
         @else
           Select an image from the Media library.
         @endif
@@ -110,7 +111,7 @@
                 @disabled($disabled)
               >
               <img class="aspect-square w-full rounded-lg bg-[#f7f7f8] object-contain" src="{{ $image['url'] }}" alt="" loading="lazy">
-              <span class="mt-2 block truncate text-center text-xs text-[#686970]" title="{{ $image['name'] }}">{{ $image['name'] }}</span>
+              <span class="mt-2 block truncate text-center text-xs text-[#686970]" title="{{ $image['name'] }}">{{ Illuminate\Support\Str::limit($image['name'], 24) }}</span>
             </label>
           @endforeach
         </div>
@@ -130,6 +131,12 @@
 
 @once
   <script>
+    const compactImageName = (name) => {
+      const characters = Array.from(name);
+
+      return characters.length > 24 ? `${characters.slice(0, 21).join('')}...` : name;
+    };
+
     document.addEventListener('click', (event) => {
       const target = event.target instanceof Element ? event.target : null;
 
@@ -176,17 +183,20 @@
         previewImage.src = previewOption.dataset.url;
         previewImage.alt = previewOption.dataset.name;
         previewImage.hidden = false;
-        selectedDetail.textContent = previewOption.dataset.name;
+        selectedDetail.textContent = compactImageName(previewOption.dataset.name);
+        selectedDetail.title = previewOption.dataset.name;
       } else {
         previewImage.removeAttribute('src');
         previewImage.alt = '';
         previewImage.hidden = true;
         selectedDetail.textContent = 'Select an image from the Media library.';
+        selectedDetail.removeAttribute('title');
       }
 
       selectedName.textContent = isMultiple
         ? `${selectedOptions.length} ${selectedOptions.length === 1 ? 'image' : 'images'} selected`
-        : (previewOption?.dataset.name || 'No image selected');
+        : (previewOption ? compactImageName(previewOption.dataset.name) : 'No image selected');
+      selectedName.title = isMultiple ? '' : (previewOption?.dataset.name || '');
 
       if (input.type === 'radio') {
         input.closest('[data-media-dialog]').close();

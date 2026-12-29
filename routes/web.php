@@ -5,6 +5,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,11 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::post('/products/{product:slug}/reviews', [ProductReviewController::class, 'store'])
+        ->name('products.reviews.store');
+    Route::put('/products/{product:slug}/reviews/{review}', [ProductReviewController::class, 'update'])
+        ->name('products.reviews.update');
+
     Route::get('/user/dashboard', [UserDashboardController::class, 'index'])
         ->middleware('user')
         ->name('user.dashboard');

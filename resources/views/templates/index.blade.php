@@ -17,36 +17,13 @@
           <div class="rack-rail" aria-hidden="true"></div>
           <div class="rack-window" id="rack-window" tabindex="0" role="region" aria-label="Jacket rack carousel">
             <div class="rack-jackets" aria-label="Puffer jackets displayed on a rail">
-            <button class="jacket" type="button" aria-label="Jacket 1: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 2: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 3: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 4: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/suitf.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/suit.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 5: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 6: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 7: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 8: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 9: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
-            <button class="jacket" type="button" aria-label="Jacket 10: hover or focus to view the front">
-              <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="assets/img/side.png" alt=""></span><span class="jacket-face jacket-front"><img src="assets/img/front.png" alt=""></span></span>
-            </button>
+              @foreach ($rack as $item)
+                <button class="jacket" type="button" aria-label="Jacket 1: hover or focus to view the front">
+                  <span class="jacket-flip"><span class="jacket-face jacket-side"><img src="{{ $item->image_one ? Illuminate\Support\Facades\Storage::disk('public')->url($item->image_one) : asset('assets/img/side.png') }}" alt=""></span><span class="jacket-face jacket-front"><img src="{{ $item->image_two ? Illuminate\Support\Facades\Storage::disk('public')->url($item->image_two) : asset('assets/img/front.png') }}" alt=""></span></span>
+                </button>
+              @endforeach
+
+
             </div>
           </div>
           <button class="rack-control rack-prev" type="button" aria-label="Previous jackets" aria-controls="rack-window">‹</button>
@@ -70,9 +47,9 @@
 
 
     <section class="categories" id="categories">
-      <div class="section-head"><div><p class="eyebrow">START WITH THE RIGHT LAYER</p><h2>Shop by <em>feeling.</em></h2></div><p>Made for every forecast.<br>Find the one that feels like you.</p></div>
+      <div class="section-head"><div><p class="eyebrow">START WITH THE RIGHT LAYER</p><h2>Category by <em>feeling.</em></h2></div><p>Made for every forecast.<br>Find the one that feels like you.</p></div>
       <div class="category-grid">
-        @foreach ($categories as $category)
+        @foreach ($categories->take(5) as $category)
           <a class="category-card {{ ['category-light', 'category-ready', 'category-outside'][$loop->index % 3] }}" href="{{ route('shop', ['category' => $category->slug]) }}">
             <img src="{{ $category->image ? Illuminate\Support\Facades\Storage::disk('public')->url($category->image) : asset('assets/img/front.png') }}" alt="{{ $category->title }}">
             <span>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ Illuminate\Support\Str::upper($category->title) }}</span>
@@ -83,55 +60,27 @@
       </div>
     </section>
 
+    <section class="collection" id="best-sellers">
+      <div class="section-head"><div><p class="eyebrow">MOST LOVED</p><h2>Best <em>sellers.</em></h2></div><a href="{{ route('shop') }}">SHOP ALL ↗</a></div>
+      @if ($bestSellingProducts->isEmpty())
+        <p class="text-sm text-stone-600">Our best sellers will appear after completed orders are placed.</p>
+      @else
+        <div class="product-grid">
+          @foreach ($bestSellingProducts as $product)
+            <x-product-card :product="$product" badge="BEST SELLER" />
+          @endforeach
+        </div>
+      @endif
+    </section>
+
     <section class="collection" id="collection">
-      <div class="section-head"><div><p class="eyebrow">NEW ARRIVALS</p><h2>Find your <em>forecast.</em></h2></div><a href="{{ route('shop') }}">SHOP ALL ↗</a></div>
-      @if ($featuredProducts->isEmpty())
+      <div class="section-head"><div><p class="eyebrow">JUST LANDED</p><h2>Recent <em>arrivals.</em></h2></div><a href="{{ route('shop') }}">SHOP ALL ↗</a></div>
+      @if ($recentProducts->isEmpty())
         <p class="text-sm text-stone-600">New layers are on their way. Explore the shop soon.</p>
       @else
         <div class="product-grid">
-          @foreach ($featuredProducts as $product)
-            @php($image = $product->images->firstWhere('is_primary', true) ?? $product->images->first())
-            <article class="product-card">
-              <div class="product-photo bg-[#e9e5dc]">
-                @if ($product->is_featured)<span class="product-tag">FEATURED</span>@endif
-                <button
-                  class="wishlist-toggle"
-                  type="button"
-                  aria-label="Add {{ $product->name }} to wishlist"
-                  aria-pressed="false"
-                  data-wishlist-toggle="{{ $product->slug }}"
-                  data-wishlist-name="{{ $product->name }}"
-                  data-wishlist-url="{{ route('products.show', $product->slug) }}"
-                  data-wishlist-image="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}"
-                  data-wishlist-price="{{ $product->currentPrice() }}"
-                >♡</button>
-                <a href="{{ route('products.show', $product->slug) }}">
-                  <img src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}" alt="{{ $product->name }}" loading="lazy">
-                </a>
-              </div>
-              <div class="product-meta">
-                <div><h3><a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a></h3><p>{{ $product->brand ?: $product->category->title }}</p></div>
-                <b>৳{{ number_format((float) $product->currentPrice(), 2) }}</b>
-              </div>
-              <div class="grid grid-cols-2 gap-2 pb-4">
-                <a class="flex min-h-[44px] items-center justify-center gap-2 border border-black/20 px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{{ route('products.show', $product->slug) }}">
-                  VIEW DETAILS <span aria-hidden="true">↗</span>
-                </a>
-                @if ($product->attributeValues->isNotEmpty())
-                  <a class="flex min-h-[44px] items-center justify-center border border-[#d8ff76] bg-[#d8ff76] px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:border-black hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{{ route('products.show', $product->slug) }}">
-                    CHOOSE OPTIONS
-                  </a>
-                @else
-                  <form action="{{ route('cart.items.store', $product) }}" method="POST" class="h-full">
-                    @csrf
-                    <input type="hidden" name="quantity" value="1">
-                    <button class="flex h-full min-h-[44px] w-full items-center justify-center border border-[#d8ff76] bg-[#d8ff76] px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:border-black hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" type="submit" aria-label="Add {{ $product->name }} to cart">
-                      ADD TO CART
-                    </button>
-                  </form>
-                @endif
-              </div>
-            </article>
+          @foreach ($recentProducts as $product)
+            <x-product-card :product="$product" />
           @endforeach
         </div>
       @endif
@@ -143,6 +92,19 @@
     <section class="offer-banner">
       <div><p class="eyebrow">A LITTLE EXTRA WARMTH</p><h2>Your next layer.<br><em>10% off.</em></h2><p>Get 10% off your first order when you join the OriLove list.</p><a href="#newsletter" class="shop-cta">GET THE GOOD STUFF <span>↗</span></a></div>
       <span class="offer-mark" aria-hidden="true">OriLove<br>STUDIO</span>
+    </section>
+
+    <section class="collection" id="top-rated">
+      <div class="section-head"><div><p class="eyebrow">CUSTOMER FAVORITES</p><h2>Top <em>rated.</em></h2></div><a href="{{ route('shop') }}">SHOP ALL ↗</a></div>
+      @if ($topRatedProducts->isEmpty())
+        <p class="text-sm text-stone-600">Top-rated products will appear as reviews are approved.</p>
+      @else
+        <div class="product-grid">
+          @foreach ($topRatedProducts as $product)
+            <x-product-card :product="$product" badge="TOP RATED" :show-rating="true" />
+          @endforeach
+        </div>
+      @endif
     </section>
 
 
