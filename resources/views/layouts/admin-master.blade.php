@@ -70,6 +70,9 @@
       @can('media.view')
         <a href="{{ route('admin.media.index') }}" class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-photo-film w-[18px] text-center text-violet-500" aria-hidden="true"></i>Media library</a>
       @endcan
+      @can('articles.view')
+        <a href="{{ route('admin.articles.index') }}" class="nav-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-newspaper w-[18px] text-center text-rose-500" aria-hidden="true"></i>Articles</a>
+      @endcan
       @if (auth()->user()->can('products.view') || auth()->user()->can('racks.view') || auth()->user()->can('reviews.view') || auth()->user()->can('categories.view') || auth()->user()->can('attributes.view'))
       <details class="nav-group" @if (request()->routeIs('admin.products.*') || request()->routeIs('admin.racks.*') || request()->routeIs('admin.reviews.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*')) open @endif>
         <summary class="nav-link {{ request()->routeIs('admin.products.*') || request()->routeIs('admin.racks.*') || request()->routeIs('admin.reviews.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium">

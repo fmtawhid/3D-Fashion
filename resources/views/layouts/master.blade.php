@@ -9,34 +9,45 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" />
-  <link rel="stylesheet" href="{{ asset('assets/css/hero-rack.css') }}" />
+  <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}" />
+  <link rel="stylesheet" href="{{ asset('assets/css/hero-rack.css') }}?v={{ filemtime(public_path('assets/css/hero-rack.css')) }}" />
 </head>
 <body class="@yield('body-class', 'home-page')">
-  <div class="announcement">FREE SHIPPING ON ORDERS OVER $150 <span>✳</span> WINTER 2026 COLLECTION</div>
+  <div class="announcement">
+    <span class="announcement-message"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Free Shipping on orders over <strong>৳2000</strong></span>
+    <div class="announcement-links">
+      @guest
+        <a href="{{ route('login') }}">Login</a><span aria-hidden="true">/</span><a href="{{ route('register') }}">Register</a>
+      @else
+        <a href="{{ route('dashboard') }}">My Account</a>
+      @endguest
+      <span class="announcement-divider" aria-hidden="true">|</span>
+      <a href="{{ route('orders.track') }}">Track Order</a>
+    </div>
+  </div>
   <header class="site-header">
-    <a class="logo" href="{{ route('home') }}#top">OriLove</a>
+    <a class="logo site-logo" href="{{ route('home') }}" aria-label="OriLove home">
+      <i class="fa-solid fa-hanger logo-hanger" aria-hidden="true"></i><span>OriLove</span>
+    </a>
+    <form class="nav-search" role="search" action="{{ route('shop') }}" method="get">
+      <input type="search" name="q" placeholder="Search for products..." aria-label="Search products">
+      <button type="submit" aria-label="Search">
+        <i class="fa-solid fa-magnifying-glass fa-icon" aria-hidden="true"></i>
+      </button>
+    </form>
     <nav class="desktop-nav" id="primary-navigation" aria-label="Main navigation">
-      <a href="{{ route('home') }}#top" @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
-      <a href="{{ route('shop') }}" @if (request()->routeIs('shop')) aria-current="page" @endif>Shop</a>
-      <a href="{{ route('about') }}" @if (request()->routeIs('about')) aria-current="page" @endif>Our story</a>
+      <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
+      <a class="nav-sale" href="{{ route('shop') }}">Shop <span aria-hidden="true">Sale</span></a>
+      <a href="{{ route('about') }}" @if (request()->routeIs('about')) aria-current="page" @endif>About</a>
+      <a href="{{ route('articles.index') }}" @if (request()->routeIs('articles.*')) aria-current="page" @endif>Articles</a>
       <a href="{{ route('contact') }}" @if (request()->routeIs('contact')) aria-current="page" @endif>Contact</a>
     </nav>
     <div class="nav-actions">
-      <form class="nav-search" role="search" action="{{ route('shop') }}" method="get">
-        <button type="submit" aria-label="Search">
-          <i class="fa-solid fa-magnifying-glass fa-icon" aria-hidden="true"></i>
-        </button>
-        <input type="search" name="q" placeholder="Search" aria-label="Search products">
-      </form>
       <a class="nav-action nav-wishlist" href="{{ route('wishlist') }}" aria-label="Wishlist">
         <i class="fa-solid fa-heart fa-icon" aria-hidden="true"></i><span class="nav-action-label">Wishlist</span>
       </a>
-      <a class="nav-action" href="{{ route('user.dashboard') }}" aria-label="Account">
-        <i class="fa-solid fa-user fa-icon" aria-hidden="true"></i><span class="nav-action-label">Account</span>
-      </a>
       <a class="nav-action" href="{{ route('cart') }}" aria-label="Shopping bag">
-        <i class="fa-solid fa-bag-shopping fa-icon" aria-hidden="true"></i><span class="nav-action-label">Bag</span><span>{{ collect(session('cart', []))->sum('quantity') }}</span>
+        <i class="fa-solid fa-cart-shopping fa-icon" aria-hidden="true"></i><span class="nav-action-label">Bag</span><span class="cart-count">{{ collect(session('cart', []))->sum('quantity') }}</span>
       </a>
       <button class="menu-btn" type="button" aria-label="Open menu" aria-controls="primary-navigation" aria-expanded="false">
         <i class="fa-solid fa-bars fa-icon" aria-hidden="true"></i>
@@ -78,6 +89,7 @@
           <li><a href="{{ route('about') }}#materials">Materials</a></li>
           <li><a href="{{ route('about') }}#sustainability">Responsibility</a></li>
           <li><a href="{{ route('about') }}#journal">Field notes</a></li>
+          <li><a href="{{ route('articles.index') }}">Articles</a></li>
           <li><a href="policies.html#privacy">Privacy &amp; terms</a></li>
         </ul>
       </section>

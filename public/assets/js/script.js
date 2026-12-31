@@ -23,17 +23,8 @@ const rackPrevious = document.querySelector('.rack-prev');
 const rackNext = document.querySelector('.rack-next');
 if (rackWindow && rackPrevious && rackNext) {
   const updateRackControls = () => {
-    const jackets = rackWindow.querySelectorAll('.jacket');
-    const firstJacket = jackets[0];
-    const jacketWidth = firstJacket
-      ? Number.parseFloat(window.getComputedStyle(firstJacket).width)
-      : 0;
-    const jacketBasis = firstJacket
-      ? Number.parseFloat(window.getComputedStyle(firstJacket).flexBasis)
-      : 0;
-    const visibleJackets = jacketBasis ? Math.round(100 / jacketBasis) : 0;
-    const maxScroll = Math.max(0, jackets.length * jacketWidth - rackWindow.clientWidth);
-    const canScroll = jackets.length > visibleJackets;
+    const maxScroll = Math.max(0, rackWindow.scrollWidth - rackWindow.clientWidth);
+    const canScroll = maxScroll > 1;
     rackPrevious.hidden = !canScroll;
     rackNext.hidden = !canScroll;
     rackPrevious.disabled = rackWindow.scrollLeft <= 1;

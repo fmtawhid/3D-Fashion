@@ -7,9 +7,7 @@
     <section class="hero" id="top">
       <div class="hero-sky"></div>
       <div class="hero-copy">
-        <p class="eyebrow">WINTER ESSENTIALS — 2026</p>
-        <h1>OriLove</h1>
-        <p class="hero-sub">Warmth, with a little more altitude.</p>
+        <h1>WINTER ESSENTIALS</h1>
       </div>
       <div class="hero-stage">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -29,9 +27,7 @@
           <button class="rack-control rack-prev" type="button" aria-label="Previous jackets" aria-controls="rack-window">‹</button>
           <button class="rack-control rack-next" type="button" aria-label="Next jackets" aria-controls="rack-window">›</button>
         </div>
-        <div class="product-label label-left"><span>01 / THE CLOUD</span><b>LIGHT AS AIR</b></div>
-        <div class="product-label label-right"><span>02 / THE SHELL</span><b>BUILT FOR COLD</b></div>
-        <a class="shop-cta" href="#collection">SHOP THE DROP <span>↗</span></a>
+
       </div>
       <div class="hero-bottom"><span>DESIGNED FOR THE EVERYDAY OUT THERE</span><span>01 — 04</span></div>
       <div class="hero-glow"></div>

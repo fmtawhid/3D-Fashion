@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
@@ -34,6 +35,11 @@ Route::middleware(['auth', 'admin'])
             ->middlewareFor(['create', 'store'], 'can:products.create')
             ->middlewareFor(['edit', 'update'], 'can:products.edit')
             ->middlewareFor('destroy', 'can:products.delete');
+        Route::resource('articles', ArticleController::class)
+            ->middlewareFor(['index', 'show'], 'can:articles.view')
+            ->middlewareFor(['create', 'store'], 'can:articles.create')
+            ->middlewareFor(['edit', 'update'], 'can:articles.edit')
+            ->middlewareFor('destroy', 'can:articles.delete');
         Route::get('reviews', [ProductReviewController::class, 'index'])->middleware('can:reviews.view')->name('reviews.index');
         Route::patch('reviews/{review}/status', [ProductReviewController::class, 'updateStatus'])->middleware('can:reviews.edit')->name('reviews.status');
         Route::delete('reviews/{review}', [ProductReviewController::class, 'destroy'])->middleware('can:reviews.delete')->name('reviews.destroy');

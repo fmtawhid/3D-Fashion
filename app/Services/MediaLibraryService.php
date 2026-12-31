@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\MediaAsset;
 use App\Models\ProductImage;
@@ -158,7 +159,8 @@ class MediaLibraryService
 
     public function isReferenced(string $path): bool
     {
-        return ProductImage::query()->where('path', $path)->exists()
+        return Article::query()->where('image', $path)->exists()
+            || ProductImage::query()->where('path', $path)->exists()
             || DB::table('attribute_value_product')->where('image_path', $path)->exists()
             || Category::query()->where('image', $path)->exists()
             || ProductReview::query()->where('image_path', $path)->exists()
@@ -173,7 +175,7 @@ class MediaLibraryService
 
         if ($this->isReferenced($path)) {
             throw ValidationException::withMessages([
-                'path' => 'This image is in use. Remove it from every product, review, rack, category, customer, and store setting before deleting it.',
+                'path' => 'This image is in use. Remove it from every article, product, review, rack, category, customer, and store setting before deleting it.',
             ]);
         }
 
@@ -204,6 +206,7 @@ class MediaLibraryService
     {
         return array_values(array_unique(array_filter(array_merge(
             ProductImage::query()->distinct()->pluck('path')->all(),
+            Article::query()->whereNotNull('image')->distinct()->pluck('image')->all(),
             DB::table('attribute_value_product')->whereNotNull('image_path')->distinct()->pluck('image_path')->all(),
             Category::query()->whereNotNull('image')->distinct()->pluck('image')->all(),
             ProductReview::query()->whereNotNull('image_path')->distinct()->pluck('image_path')->all(),
