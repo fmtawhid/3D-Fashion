@@ -10,6 +10,7 @@
     @if ($selectedWarehouse)
       <div class="mb-5 grid gap-5 xl:grid-cols-2">
         <section class="rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft"><h2 class="font-semibold">Adjust stock count</h2><p class="mt-1 text-xs text-[#85868d]">Set the actual quantity on hand; the difference is recorded in the ledger.</p>
+          @can('inventory.edit')
           <form class="mt-4 grid gap-3 sm:grid-cols-2" method="POST" action="{{ route('admin.inventory.adjust') }}">@csrf
             <input type="hidden" name="warehouse_id" value="{{ $selectedWarehouse->id }}">
             <label class="grid gap-1 text-xs font-semibold">Product<select class="rounded-lg border border-[#dedee2] bg-white px-3 py-2.5 text-sm font-normal" name="product_id" required>@foreach ($products as $product)<option value="{{ $product->id }}">{{ $product->name }} · {{ $product->sku }}</option>@endforeach</select></label>
@@ -17,8 +18,10 @@
             <label class="grid gap-1 text-xs font-semibold sm:col-span-2">Reason (optional)<input class="rounded-lg border border-[#dedee2] px-3 py-2.5 text-sm font-normal" name="notes" maxlength="2000"></label>
             <button class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white sm:col-span-2" type="submit">Save adjustment</button>
           </form>
+          @endcan
         </section>
         <section class="rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft"><h2 class="font-semibold">Transfer stock</h2><p class="mt-1 text-xs text-[#85868d]">Transfer one or more products between warehouses.</p>
+          @can('inventory.edit')
           @if ($warehouses->count() < 2)
             <p class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Create another warehouse to transfer stock.</p>
           @else
@@ -31,6 +34,7 @@
             <button class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white" type="submit">Complete transfer</button>
           </form>
           @endif
+          @endcan
         </section>
       </div>
     @else

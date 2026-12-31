@@ -29,6 +29,12 @@ In addition, [Laracasts](https://laracasts.com) contains thousands of video tuto
 
 You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
+## Admin access management
+
+Admin accounts use [Spatie Laravel Permission](https://spatie.be/docs/laravel-permission) roles and permissions. Run `php artisan migrate` to create the package tables and built-in admin permissions. Existing users whose `role` is `admin` are assigned the protected `Super Admin` role; the database seeder also assigns it to the seeded admin account.
+
+Use **Admin users** and **Roles & permissions** in the admin sidebar to manage admin accounts and assign permissions. View, Create, Edit, and Delete permissions are assigned separately for each admin section, with only the actions supported by each section enabled.
+
 ## Agentic Development
 
 Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:

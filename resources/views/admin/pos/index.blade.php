@@ -2,7 +2,7 @@
 @section('title', 'Point of sale')
 @section('content')
   <div class="px-5 pb-10 pt-7 md:px-8 xl:px-10">
-    <div class="mb-7 flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-[27px] font-bold tracking-tight">Point of sale</h1><p class="mt-1 text-[15px] text-[#85868d]">Scan or search products, build a cart, and complete an in-store sale.</p></div><a href="{{ route('admin.orders.index', ['channel' => 'pos']) }}" class="text-sm font-semibold underline">POS sales</a></div>
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-[27px] font-bold tracking-tight">Point of sale</h1><p class="mt-1 text-[15px] text-[#85868d]">Scan or search products, build a cart, and complete an in-store sale.</p></div>@can('orders.view')<a href="{{ route('admin.orders.index', ['channel' => 'pos']) }}" class="text-sm font-semibold underline">POS sales</a>@endcan</div>
     @if (session('error'))<p role="alert" class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('error') }}</p>@endif
     @if ($errors->any())<div role="alert" class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800"><p class="font-semibold">Please review the sale:</p><ul class="mt-2 list-inside list-disc">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <form class="mb-5 flex flex-wrap items-center gap-3" method="GET" action="{{ route('admin.pos.index') }}">
@@ -13,6 +13,7 @@
       @if ($warehouses->isEmpty())<span class="text-sm text-red-700">Create a warehouse before making a sale.</span>@endif
     </form>
 
+    @can('pos.create')
     <form id="pos-form" class="grid items-start gap-5 xl:grid-cols-[1fr_390px]" method="POST" action="{{ route('admin.pos.store') }}">
       @csrf
       <input type="hidden" name="warehouse_id" value="{{ $selectedWarehouse?->id }}">
@@ -30,7 +31,8 @@
             @php($stockLocation = $product->warehouses->firstWhere('id', $selectedWarehouse?->id))
             @php($available = (int) ($stockLocation?->pivot?->quantity ?? 0))
             @php($image = $product->images->firstWhere('is_primary', true) ?? $product->images->first())
-            <article class="pos-product overflow-hidden rounded-xl border border-[#e8e8eb] bg-white" data-name="{{ strtolower($product->name.' '.$product->sku) }}" data-category="{{ $product->category_id }}">
+            @php($attributeGroups = $product->attributeValues->groupBy('attribute_id'))
+            <article class="pos-product overflow-hidden rounded-xl border border-[#e8e8eb] bg-white" data-name="{{ strtolower($product->name.' '.$product->sku.' '.$product->attributeValues->pluck('value')->join(' ')) }}" data-category="{{ $product->category_id }}">
               <button
                 type="button"
                 class="block w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
@@ -40,11 +42,30 @@
                 data-sku="{{ $product->sku }}"
                 data-price="{{ $product->currentPrice() }}"
                 data-stock="{{ $available }}"
-                @disabled($available < 1)
+                @disabled($available < 1 || $attributeGroups->isNotEmpty())
               >
                 <img class="aspect-square w-full bg-[#f5f2eb] object-contain" src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}" alt="{{ $product->name }}" loading="lazy">
-                <span class="block p-3"><strong class="block truncate text-sm">{{ $product->name }}</strong><span class="mt-1 block text-xs text-[#85868d]">{{ $product->sku }}</span><span class="mt-2 flex justify-between text-sm"><b>৳{{ number_format((float) $product->currentPrice(), 2) }}</b><span>{{ $available }} left</span></span></span>
+                <span class="block p-3"><strong class="block truncate text-sm">{{ $product->name }}</strong><span class="mt-1 block text-xs text-[#85868d]">{{ $product->sku }}</span><span class="mt-2 flex justify-between text-sm"><b>৳{{ number_format((float) $product->currentPrice(), 2) }}</b><span>{{ $available }} left</span></span>
+                  @if ($attributeGroups->isNotEmpty())<span class="mt-2 block text-xs font-semibold text-sky-700">Choose options below</span>@endif
+                </span>
               </button>
+              @if ($attributeGroups->isNotEmpty())
+                <div class="grid gap-2 border-t border-[#f0f0f2] p-3">
+                  @foreach ($attributeGroups as $attributeValues)
+                    @php($attribute = $attributeValues->first()->attribute)
+                    <label class="grid gap-1 text-xs font-semibold text-[#55565d]">
+                      {{ $attribute->name }}
+                      <select class="rounded-lg border border-[#dedee2] bg-white px-2.5 py-2 text-sm font-normal" data-variant-select data-attribute="{{ $attribute->slug }}" @disabled($available < 1)>
+                        <option value="">Choose {{ strtolower($attribute->name) }}</option>
+                        @foreach ($attributeValues as $attributeValue)
+                          <option value="{{ $attributeValue->value }}">{{ $attributeValue->value }}</option>
+                        @endforeach
+                      </select>
+                    </label>
+                  @endforeach
+                  <p class="text-[11px] text-[#85868d]">Select each option, then tap the product to add it.</p>
+                </div>
+              @endif
             </article>
           @endforeach
         </div>
@@ -59,16 +80,19 @@
         <div class="mt-5 grid gap-3 border-t border-[#f0f0f2] pt-4">
           <label class="grid gap-1 text-xs font-semibold">Customer
             <select id="pos-customer" name="customer_user_id" class="rounded-lg border border-[#dedee2] bg-white px-3 py-2.5 text-sm font-normal">
-              <option value="">Walk-in customer</option>@foreach ($customers as $customer)<option value="{{ $customer->id }}" data-name="{{ $customer->name }}" data-email="{{ $customer->email }}">{{ $customer->name }} · {{ $customer->email }}</option>@endforeach
+              <option value="">Walk-in customer</option>@foreach ($customers as $customer)<option value="{{ $customer->id }}" @selected((string) old('customer_user_id') === (string) $customer->id)>{{ $customer->name }} · {{ $customer->email }}</option>@endforeach
             </select>
           </label>
-          <label class="grid gap-1 text-xs font-semibold">Customer name
-            <input id="pos-customer-name" class="rounded-lg border border-[#dedee2] px-3 py-2.5 text-sm font-normal" name="customer_name" maxlength="255">
-          </label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="grid gap-1 text-xs font-semibold">Email<input id="pos-customer-email" class="min-w-0 rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="customer_email" type="email"></label>
-            <label class="grid gap-1 text-xs font-semibold">Phone<input class="min-w-0 rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="customer_phone"></label>
-          </div>
+          <fieldset id="pos-walk-in-fields" class="grid gap-3" @disabled(old('customer_user_id')) @if (old('customer_user_id')) hidden @endif>
+            <legend class="text-xs font-semibold text-[#55565d]">Walk-in contact details</legend>
+            <label class="grid gap-1 text-xs font-semibold">Customer name
+              <input class="rounded-lg border border-[#dedee2] px-3 py-2.5 text-sm font-normal" name="customer_name" maxlength="255" value="{{ old('customer_name') }}">
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="grid gap-1 text-xs font-semibold">Email<input class="min-w-0 rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="customer_email" type="email" value="{{ old('customer_email') }}"></label>
+              <label class="grid gap-1 text-xs font-semibold">Phone<input class="min-w-0 rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="customer_phone" value="{{ old('customer_phone') }}"></label>
+            </div>
+          </fieldset>
           <div class="grid grid-cols-2 gap-2">
             <label class="grid gap-1 text-xs font-semibold">Discount (৳)<input id="pos-discount" class="rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="discount_amount" type="number" step="0.01" min="0" value="0"></label>
             <label class="grid gap-1 text-xs font-semibold">Tax (%)<input id="pos-tax-rate" class="rounded-lg border border-[#dedee2] px-2 py-2.5 text-sm font-normal" name="tax_rate" type="number" step="0.01" min="0" max="30" value="0"></label>
@@ -87,7 +111,11 @@
         <button id="pos-submit" class="mt-5 w-full rounded-lg bg-[#25262b] px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled>Complete sale</button>
       </aside>
     </form>
+    @else
+      <p class="rounded-xl border border-[#e8e8eb] bg-white p-5 text-sm text-[#85868d]">You have view-only access to the point of sale.</p>
+    @endcan
   </div>
+  @can('pos.create')
   <script>
     const posCart = new Map();
     const productCards = [...document.querySelectorAll('.pos-product')];
@@ -101,6 +129,15 @@
       const entries = [...posCart.values()];
       document.querySelector('#pos-empty').hidden = entries.length > 0;
       document.querySelector('#pos-submit').disabled = entries.length === 0;
+      productCards.forEach((card) => {
+        const button = card.querySelector('[data-add-product]');
+        const selectedOptions = [...card.querySelectorAll('[data-variant-select]')];
+        const quantityInCart = entries
+          .filter((product) => product.id === button.dataset.id)
+          .reduce((total, product) => total + product.quantity, 0);
+        button.disabled = Number(button.dataset.stock) <= quantityInCart
+          || selectedOptions.some((select) => !select.value);
+      });
       let subtotal = 0;
 
       entries.forEach((product, index) => {
@@ -113,12 +150,15 @@
         const quantity = document.createElement('input');
         quantity.type = 'number';
         quantity.min = '1';
-        quantity.max = String(product.stock);
+        const otherVariantQuantity = entries
+          .filter((item) => item.id === product.id && item !== product)
+          .reduce((total, item) => total + item.quantity, 0);
+        quantity.max = String(product.stock - otherVariantQuantity);
         quantity.value = String(product.quantity);
         quantity.className = 'w-full rounded border border-[#dedee2] px-2 py-1';
         quantity.setAttribute('aria-label', `Quantity of ${product.name}`);
         quantity.addEventListener('change', () => {
-          product.quantity = Math.max(1, Math.min(product.stock, Number(quantity.value) || 1));
+          product.quantity = Math.max(1, Math.min(Number(quantity.max), Number(quantity.value) || 1));
           renderPosCart();
         });
         const remove = document.createElement('button');
@@ -139,6 +179,13 @@
           input.value = String(value);
           hiddenItems.append(input);
         });
+        Object.entries(product.options).forEach(([attribute, value]) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = `items[${index}][options][${attribute}]`;
+          input.value = value;
+          hiddenItems.append(input);
+        });
       });
 
       const discount = Math.min(subtotal, Number(document.querySelector('#pos-discount').value) || 0);
@@ -152,22 +199,35 @@
 
     function addProduct(button) {
       const id = button.dataset.id;
-      const product = posCart.get(id) || {
+      const card = button.closest('.pos-product');
+      const options = Object.fromEntries([...card.querySelectorAll('[data-variant-select]')]
+        .map((select) => [select.dataset.attribute, select.value]));
+      const optionEntries = Object.entries(options).sort(([left], [right]) => left.localeCompare(right));
+      const optionKey = JSON.stringify(optionEntries);
+      const cartKey = `${id}:${optionKey}`;
+      const product = posCart.get(cartKey) || {
         id,
         name: button.dataset.name,
         sku: button.dataset.sku,
         price: button.dataset.price,
         stock: Number(button.dataset.stock),
-        quantity: 0
+        quantity: 0,
+        options: Object.fromEntries(optionEntries)
       };
-      if (product.quantity >= product.stock) return;
+      const productQuantityInCart = [...posCart.values()]
+        .filter((item) => item.id === id)
+        .reduce((total, item) => total + item.quantity, 0);
+      if (Object.values(options).some((value) => !value) || productQuantityInCart >= product.stock) return;
       product.quantity += 1;
-      posCart.set(id, product);
+      posCart.set(cartKey, product);
       renderPosCart();
     }
 
     document.querySelectorAll('[data-add-product]').forEach((button) => {
       button.addEventListener('click', () => addProduct(button));
+    });
+    document.querySelectorAll('[data-variant-select]').forEach((select) => {
+      select.addEventListener('change', renderPosCart);
     });
 
     function filterProducts() {
@@ -195,10 +255,16 @@
     });
     document.querySelector('#pos-discount').addEventListener('input', renderPosCart);
     document.querySelector('#pos-tax-rate').addEventListener('input', renderPosCart);
-    document.querySelector('#pos-customer').addEventListener('change', (event) => {
-      const option = event.target.selectedOptions[0];
-      document.querySelector('#pos-customer-name').value = option.dataset.name || '';
-      document.querySelector('#pos-customer-email').value = option.dataset.email || '';
-    });
+    const customerSelect = document.querySelector('#pos-customer');
+    const walkInFields = document.querySelector('#pos-walk-in-fields');
+    function updateWalkInFields() {
+      const isWalkIn = customerSelect.value === '';
+      walkInFields.hidden = !isWalkIn;
+      walkInFields.disabled = !isWalkIn;
+    }
+    customerSelect.addEventListener('change', updateWalkInFields);
+    updateWalkInFields();
+    renderPosCart();
   </script>
+  @endcan
 @endsection

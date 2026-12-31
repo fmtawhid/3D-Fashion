@@ -9,9 +9,11 @@
         <h1 class="text-[27px] font-bold tracking-tight text-[#25262b]">Categories</h1>
         <p class="mt-1 text-[15px] text-[#85868d]">Manage the categories shown in your store.</p>
       </div>
-      <a href="{{ route('admin.categories.create') }}" class="inline-flex items-center justify-center rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">
-        Add category
-      </a>
+      @can('categories.create')
+        <a href="{{ route('admin.categories.create') }}" class="inline-flex items-center justify-center rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">
+          Add category
+        </a>
+      @endcan
     </div>
 
     @if (session('success'))
@@ -38,7 +40,7 @@
         <div class="px-5 py-14 text-center">
           <h3 class="text-base font-semibold text-[#34353a]">{{ $search !== '' ? 'No matching categories' : 'No categories yet' }}</h3>
           <p class="mt-1 text-sm text-[#85868d]">{{ $search !== '' ? 'Try a different search term.' : 'Create your first category to organize products.' }}</p>
-          @if ($search === '')<a href="{{ route('admin.categories.create') }}" class="mt-5 inline-flex rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">Add category</a>@endif
+          @if ($search === '' && auth()->user()->can('categories.create'))<a href="{{ route('admin.categories.create') }}" class="mt-5 inline-flex rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">Add category</a>@endif
         </div>
       @else
         <div class="overflow-x-auto">
@@ -69,12 +71,16 @@
                   <td class="px-5 py-4 md:px-6">
                     <div class="flex items-center justify-end gap-3">
                       <a href="{{ route('admin.categories.show', $category) }}" class="font-semibold text-[#55565d] underline-offset-4 hover:text-black hover:underline">View</a>
-                      <a href="{{ route('admin.categories.edit', $category) }}" class="font-semibold text-[#55565d] underline-offset-4 hover:text-black hover:underline">Edit</a>
-                      <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="font-semibold text-red-600 underline-offset-4 hover:text-red-800 hover:underline">Delete</button>
-                      </form>
+                      @can('categories.edit')
+                        <a href="{{ route('admin.categories.edit', $category) }}" class="font-semibold text-[#55565d] underline-offset-4 hover:text-black hover:underline">Edit</a>
+                      @endcan
+                      @can('categories.delete')
+                        <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?')">
+                          @csrf
+                          @method('DELETE')
+                          <button type="submit" class="font-semibold text-red-600 underline-offset-4 hover:text-red-800 hover:underline">Delete</button>
+                        </form>
+                      @endcan
                     </div>
                   </td>
                 </tr>

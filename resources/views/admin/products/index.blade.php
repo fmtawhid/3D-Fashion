@@ -4,7 +4,7 @@
   <div class="px-5 pb-10 pt-7 md:px-8 xl:px-10">
     <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div><h1 class="text-[27px] font-bold tracking-tight">Products</h1><p class="mt-1 text-[15px] text-[#85868d]">Catalog, pricing, and product availability.</p></div>
-      <a href="{{ route('admin.products.create') }}" class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white">Add product</a>
+      @can('products.create')<a href="{{ route('admin.products.create') }}" class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white">Add product</a>@endcan
     </div>
     @if (session('success'))<p role="status" class="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</p>@endif
     @if (session('error'))<p role="alert" class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('error') }}</p>@endif
@@ -42,7 +42,7 @@
                   <td class="px-5 py-4">৳{{ number_format((float) $product->currentPrice(), 2) }}</td>
                   <td class="px-5 py-4">{{ $product->stock_quantity }}</td>
                   <td class="px-5 py-4 capitalize">{{ $product->status }}</td>
-                  <td class="px-5 py-4 text-right"><a class="font-semibold underline" href="{{ route('admin.products.edit', $product) }}">Edit</a></td>
+                  <td class="px-5 py-4 text-right">@can('products.edit')<a class="font-semibold underline" href="{{ route('admin.products.edit', $product) }}">Edit</a>@endcan</td>
                 </tr>
               @endforeach
             </tbody>

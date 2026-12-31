@@ -16,14 +16,16 @@
       </div>
     @endif
 
-    <form class="mb-7 rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft md:p-7" method="POST" action="{{ route('admin.media.store') }}" enctype="multipart/form-data">
-      @csrf
-      <label class="grid gap-2 text-sm font-semibold">Upload images
-        <input class="block w-full rounded-lg border border-[#dedee2] bg-white text-sm text-[#55565d] file:mr-4 file:border-0 file:border-r file:border-[#dedee2] file:bg-[#f7f7f8] file:px-4 file:py-3 file:text-sm file:font-semibold file:text-[#34353a]" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif,image/x-icon" multiple required>
-      </label>
-      <p class="mt-2 text-xs text-[#85868d]">JPG, PNG, WebP, GIF, or ICO; up to 20 files, 5 MB each. Identical images are stored once.</p>
-      <button class="mt-4 rounded-lg bg-[#25262b] px-5 py-2.5 text-sm font-semibold text-white" type="submit">Upload to library</button>
-    </form>
+    @can('media.create')
+      <form class="mb-7 rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft md:p-7" method="POST" action="{{ route('admin.media.store') }}" enctype="multipart/form-data">
+        @csrf
+        <label class="grid gap-2 text-sm font-semibold">Upload images
+          <input class="block w-full rounded-lg border border-[#dedee2] bg-white text-sm text-[#55565d] file:mr-4 file:border-0 file:border-r file:border-[#dedee2] file:bg-[#f7f7f8] file:px-4 file:py-3 file:text-sm file:font-semibold file:text-[#34353a]" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif,image/x-icon" multiple required>
+        </label>
+        <p class="mt-2 text-xs text-[#85868d]">JPG, PNG, WebP, GIF, or ICO; up to 20 files, 5 MB each. Identical images are stored once.</p>
+        <button class="mt-4 rounded-lg bg-[#25262b] px-5 py-2.5 text-sm font-semibold text-white" type="submit">Upload to library</button>
+      </form>
+    @endcan
 
     <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
       @forelse ($images as $image)
@@ -36,7 +38,7 @@
               <span class="text-xs {{ $image['in_use'] ? 'text-amber-700' : 'text-emerald-700' }}">
                 {{ $image['in_use'] ? 'In use' : 'Available' }}
               </span>
-              @if ($image['managed'] && ! $image['in_use'])
+              @if ($image['managed'] && ! $image['in_use'] && auth()->user()->can('media.delete'))
                 <form method="POST" action="{{ route('admin.media.destroy') }}" onsubmit="return confirm('Delete this image from the Media library?')">
                   @csrf
                   @method('DELETE')

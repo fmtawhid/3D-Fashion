@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@orilove.test'],
             [
                 'name' => 'Admin',
@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'admin',
             ],
         );
+        $admin->assignRole('Super Admin');
 
         User::updateOrCreate(
             ['email' => 'user@orilove.test'],

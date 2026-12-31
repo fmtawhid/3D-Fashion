@@ -52,13 +52,13 @@
 
           <div>
             <x-admin.media-picker name="logo" :media-images="$mediaImages" :selected="$setting->logo" label="Logo" />
-            <a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>
+            @can('media.view')<a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>@endcan
             @error('logo')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
           </div>
 
           <div>
             <x-admin.media-picker name="favicon" :media-images="$mediaImages" :selected="$setting->favicon" label="Favicon" />
-            <a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>
+            @can('media.view')<a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>@endcan
             @error('favicon')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
           </div>
         </div>
@@ -164,7 +164,7 @@
       </section>
 
       <div class="flex justify-end">
-        <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-[#25262b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-black">Save settings</button>
+        @can('settings.edit')<button type="submit" class="inline-flex items-center justify-center rounded-lg bg-[#25262b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-black">Save settings</button>@endcan
       </div>
     </form>
   </div>

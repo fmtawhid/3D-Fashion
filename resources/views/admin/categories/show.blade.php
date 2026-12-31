@@ -11,7 +11,7 @@
       </div>
       <div class="flex flex-wrap gap-3">
         <a href="{{ route('admin.categories.index') }}" class="inline-flex items-center justify-center rounded-lg border border-[#dedee2] bg-white px-4 py-2.5 text-sm font-semibold text-[#55565d] transition hover:bg-gray-50">Back to categories</a>
-        <a href="{{ route('admin.categories.edit', $category) }}" class="inline-flex items-center justify-center rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">Edit category</a>
+        @can('categories.edit')<a href="{{ route('admin.categories.edit', $category) }}" class="inline-flex items-center justify-center rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">Edit category</a>@endcan
       </div>
     </div>
 

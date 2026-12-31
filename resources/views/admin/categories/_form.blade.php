@@ -28,7 +28,7 @@
 
     <div class="md:col-span-2">
       <x-admin.media-picker name="image" :media-images="$mediaImages" :selected="$category->image" label="Category image (optional)" />
-      <a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>
+      @can('media.view')<a class="mt-2 inline-block text-xs font-semibold underline" href="{{ route('admin.media.index') }}">Upload or manage images in Media library</a>@endcan
       @error('image')
         <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
       @enderror

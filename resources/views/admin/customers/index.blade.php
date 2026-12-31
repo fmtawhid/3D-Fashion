@@ -9,9 +9,11 @@
         <h1 class="text-[27px] font-bold tracking-tight text-[#25262b]">Customers</h1>
         <p class="mt-1 text-[15px] text-[#85868d]">View registered customers in your store.</p>
       </div>
-      <a href="{{ route('admin.customers.create') }}" class="inline-flex items-center justify-center rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">
-        Create customer
-      </a>
+      @can('customers.create')
+        <a href="{{ route('admin.customers.create') }}" class="inline-flex items-center justify-center rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black">
+          Create customer
+        </a>
+      @endcan
     </div>
 
     @if (session('success'))
@@ -70,7 +72,14 @@
                   <td class="px-5 py-4 md:px-6">
                     <div class="flex items-center justify-end gap-3">
                       <a href="{{ route('admin.customers.show', $customer) }}" class="font-semibold text-[#55565d] underline-offset-4 hover:text-black hover:underline">Show</a>
-                      <a href="{{ route('admin.customers.edit', $customer) }}" class="font-semibold text-[#55565d] underline-offset-4 hover:text-black hover:underline">Edit</a>
+                      @can('customers.edit')<a href="{{ route('admin.customers.edit', $customer) }}" class="font-semibold text-[#55565d] underline-offset-4 hover:text-black hover:underline">Edit</a>@endcan
+                      @can('customers.delete')
+                        <form method="POST" action="{{ route('admin.customers.destroy', $customer) }}" onsubmit="return confirm('Delete this customer? Their product reviews will also be deleted; order history will be retained.')">
+                          @csrf
+                          @method('DELETE')
+                          <button type="submit" class="font-semibold text-red-700 underline-offset-4 hover:underline">Delete</button>
+                        </form>
+                      @endcan
                     </div>
                   </td>
                 </tr>

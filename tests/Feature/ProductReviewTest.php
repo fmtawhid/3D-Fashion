@@ -19,6 +19,7 @@ class ProductReviewTest extends TestCase
         Notification::fake();
         $customer = User::factory()->create();
         $admin = User::factory()->create(['role' => 'admin']);
+        $admin->assignRole('Super Admin');
         $product = Product::factory()->create();
 
         $this->actingAs($customer)

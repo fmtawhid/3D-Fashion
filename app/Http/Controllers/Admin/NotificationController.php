@@ -6,17 +6,35 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
     public function index(Request $request): View
     {
-        $notifications = $request->user()
-            ->notifications()
-            ->latest()
-            ->paginate(25);
-        $unreadCount = $request->user()->unreadNotifications()->count();
+        $filters = $request->validate([
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ]);
+
+        $query = $request->user()->notifications()->latest();
+        $unreadQuery = $request->user()->unreadNotifications();
+
+        if (filled($filters['start_date'] ?? null)) {
+            $startDate = Carbon::parse($filters['start_date'])->startOfDay();
+            $query->where('created_at', '>=', $startDate);
+            $unreadQuery->where('created_at', '>=', $startDate);
+        }
+
+        if (filled($filters['end_date'] ?? null)) {
+            $endDate = Carbon::parse($filters['end_date'])->endOfDay();
+            $query->where('created_at', '<=', $endDate);
+            $unreadQuery->where('created_at', '<=', $endDate);
+        }
+
+        $notifications = $query->paginate(25)->withQueryString();
+        $unreadCount = $unreadQuery->count();
         $orderNumbers = $notifications->getCollection()
             ->map(fn ($notification) => $notification->data['order_number'] ?? null)
             ->filter()
@@ -38,7 +56,7 @@ class NotificationController extends Controller
             $notification->setAttribute('action_url', $url);
         });
 
-        return view('admin.notifications.index', compact('notifications', 'unreadCount'));
+        return view('admin.notifications.index', compact('notifications', 'unreadCount', 'filters'));
     }
 
     public function markAsRead(Request $request, string $notification): RedirectResponse

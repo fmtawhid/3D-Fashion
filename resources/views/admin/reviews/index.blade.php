@@ -45,17 +45,21 @@
                 @endif
               </div>
               <div class="flex shrink-0 items-center gap-3">
+                @can('reviews.edit')
                 <form method="POST" action="{{ route('admin.reviews.status', $review) }}">
                   @csrf
                   @method('PATCH')
                   <input type="hidden" name="status" value="{{ $status === 'pending' ? 'approved' : 'pending' }}">
                   <button type="submit" class="rounded-lg bg-[#25262b] px-3 py-2 text-sm font-semibold text-white">{{ $status === 'pending' ? 'Approve' : 'Unapprove' }}</button>
                 </form>
+                @endcan
+                @can('reviews.delete')
                 <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Delete this review?')">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Delete</button>
                 </form>
+                @endcan
               </div>
             </article>
           @endforeach

@@ -18,6 +18,7 @@ class RackManagementTest extends TestCase
     {
         Storage::fake('public');
         $admin = User::factory()->create(['role' => 'admin']);
+        $admin->assignRole('Super Admin');
         $product = Product::factory()->create();
         $firstImage = $this->createMediaImage('racks/first.jpg');
         $secondImage = $this->createMediaImage('racks/second.jpg');

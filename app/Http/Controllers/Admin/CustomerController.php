@@ -86,6 +86,14 @@ class CustomerController extends Controller
         return to_route('admin.customers.index')->with('success', 'Customer updated successfully.');
     }
 
+    public function destroy(User $customer): RedirectResponse
+    {
+        $this->ensureCustomer($customer);
+        $customer->delete();
+
+        return to_route('admin.customers.index')->with('success', 'Customer deleted successfully.');
+    }
+
     private function ensureCustomer(User $customer): void
     {
         abort_unless($customer->role === 'user', 404);

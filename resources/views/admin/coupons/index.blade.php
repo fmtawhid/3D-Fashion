@@ -7,7 +7,7 @@
         <h1 class="text-[27px] font-bold tracking-tight">Coupons</h1>
         <p class="mt-1 text-[15px] text-[#85868d]">Create percentage discounts for online checkout.</p>
       </div>
-      <a href="{{ route('admin.coupons.create') }}" class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white">Create coupon</a>
+      @can('coupons.create')<a href="{{ route('admin.coupons.create') }}" class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white">Create coupon</a>@endcan
     </div>
     @if (session('success'))<p role="status" class="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</p>@endif
     @if (session('error'))<p role="alert" class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('error') }}</p>@endif
@@ -42,12 +42,14 @@
                   <td class="px-5 py-4"><span class="{{ $isExpired || ! $coupon->is_active ? 'text-[#85868d]' : 'text-green-700' }}">{{ $isExpired ? 'Expired' : ($coupon->is_active ? 'Active' : 'Inactive') }}</span></td>
                   <td class="px-5 py-4">
                     <div class="flex items-center justify-end gap-3">
-                      <a class="font-semibold underline" href="{{ route('admin.coupons.edit', $coupon) }}">Edit</a>
-                      <form method="POST" action="{{ route('admin.coupons.destroy', $coupon) }}" onsubmit="return confirm('Delete this coupon?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="font-semibold text-red-600 underline">Delete</button>
-                      </form>
+                      @can('coupons.edit')<a class="font-semibold underline" href="{{ route('admin.coupons.edit', $coupon) }}">Edit</a>@endcan
+                      @can('coupons.delete')
+                        <form method="POST" action="{{ route('admin.coupons.destroy', $coupon) }}" onsubmit="return confirm('Delete this coupon?')">
+                          @csrf
+                          @method('DELETE')
+                          <button type="submit" class="font-semibold text-red-600 underline">Delete</button>
+                        </form>
+                      @endcan
                     </div>
                   </td>
                 </tr>

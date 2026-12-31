@@ -15,7 +15,10 @@
       <aside class="grid gap-5">
         <article class="rounded-xl border border-[#e8e8eb] bg-white p-5 shadow-soft"><h2 class="font-semibold">Purchase status</h2><p class="mt-2 capitalize">{{ $purchase->status }} · {{ $purchase->purchased_at?->format('M j, Y') ?: 'Date not set' }}</p>
           @if ($purchase->status === 'draft')
-            <div class="mt-5 grid gap-3"><form method="POST" action="{{ route('admin.purchases.confirm', $purchase) }}" onsubmit="return confirm('Confirm this purchase and add its quantities to stock?')">@csrf<button class="w-full rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white" type="submit">Confirm &amp; receive stock</button></form><a class="rounded-lg border border-[#dedee2] px-4 py-2.5 text-center text-sm font-semibold" href="{{ route('admin.purchases.edit', $purchase) }}">Edit draft</a><form method="POST" action="{{ route('admin.purchases.destroy', $purchase) }}" onsubmit="return confirm('Delete this draft purchase?')">@csrf @method('DELETE')<button class="w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-red-700" type="submit">Delete draft</button></form></div>
+            <div class="mt-5 grid gap-3">
+              @can('purchases.edit')<form method="POST" action="{{ route('admin.purchases.confirm', $purchase) }}" onsubmit="return confirm('Confirm this purchase and add its quantities to stock?')">@csrf<button class="w-full rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white" type="submit">Confirm &amp; receive stock</button></form><a class="rounded-lg border border-[#dedee2] px-4 py-2.5 text-center text-sm font-semibold" href="{{ route('admin.purchases.edit', $purchase) }}">Edit draft</a>@endcan
+              @can('purchases.delete')<form method="POST" action="{{ route('admin.purchases.destroy', $purchase) }}" onsubmit="return confirm('Delete this draft purchase?')">@csrf @method('DELETE')<button class="w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-red-700" type="submit">Delete draft</button></form>@endcan
+            </div>
           @endif
           <p class="mt-4 text-xs leading-5 text-[#85868d]">Created by {{ $purchase->creator?->name ?? 'Unknown' }} · {{ $purchase->created_at->format('M j, Y H:i') }}</p>
         </article>

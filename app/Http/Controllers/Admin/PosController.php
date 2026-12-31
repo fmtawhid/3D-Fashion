@@ -23,7 +23,7 @@ class PosController extends Controller
             : $warehouses->first();
         $products = Product::query()
             ->where('status', 'active')
-            ->with(['category', 'images', 'warehouses'])
+            ->with(['category', 'images', 'warehouses', 'attributeValues.attribute'])
             ->orderBy('name')
             ->get();
         $categories = Category::query()->whereHas('products', fn ($query) => $query->where('status', 'active'))->orderBy('title')->get();

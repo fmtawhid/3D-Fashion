@@ -4,7 +4,7 @@
   <div class="px-5 pb-10 pt-7 md:px-8 xl:px-10">
     @if (session('success'))<p role="status" class="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('success') }}</p>@endif
     @if (session('error'))<p role="alert" class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('error') }}</p>@endif
-    <div class="mb-7 flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-[27px] font-bold tracking-tight">Purchases</h1><p class="mt-1 text-[15px] text-[#85868d]">Receive supplier stock into a selected warehouse.</p></div><a href="{{ route('admin.purchases.create') }}" class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white">Record purchase</a></div>
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-[27px] font-bold tracking-tight">Purchases</h1><p class="mt-1 text-[15px] text-[#85868d]">Receive supplier stock into a selected warehouse.</p></div>@can('purchases.create')<a href="{{ route('admin.purchases.create') }}" class="rounded-lg bg-[#25262b] px-4 py-2.5 text-sm font-semibold text-white">Record purchase</a>@endcan</div>
     <section class="overflow-hidden rounded-xl border border-[#e8e8eb] bg-white shadow-soft">
       @if ($purchases->isEmpty())<p class="px-5 py-14 text-center text-sm text-[#85868d]">No purchases recorded yet.</p>
       @else

@@ -111,7 +111,7 @@
     </div>
     @error('attribute_values')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
     @error('attribute_media')<p class="mt-2 text-xs text-red-700">{{ $message }}</p>@enderror
-    <a class="mt-4 inline-block text-sm font-semibold underline" href="{{ route('admin.attributes.create') }}">Create an attribute or value</a>
+    @can('attributes.create')<a class="mt-4 inline-block text-sm font-semibold underline" href="{{ route('admin.attributes.create') }}">Create an attribute or value</a>@endcan
   </section>
 
   <section class="mt-8 border-t border-[#f0f0f2] pt-6">
