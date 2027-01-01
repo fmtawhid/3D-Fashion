@@ -34,10 +34,10 @@
     </section>
 
     <section class="promo-banners" aria-label="Shop benefits">
-      <a href="#collection"><span>01</span><strong>FREE SHIPPING</strong><small>On orders over ৳150</small><b>↗</b></a>
-      <a href="#collection"><span>02</span><strong>MADE FOR COLD</strong><small>Meet your winter uniform</small><b>↗</b></a>
-      <a href="#story"><span>03</span><strong>BETTER MATERIALS</strong><small>Thoughtful by nature</small><b>↗</b></a>
-      <a href="#story"><span>03</span><strong>BETTER MATERIALS</strong><small>Thoughtful by nature</small><b>↗</b></a>
+      <a href="#collection"><span class="promo-icon" aria-hidden="true"><i class="fa-solid fa-truck-fast"></i></span><strong>FREE SHIPPING</strong><small>On orders over ৳150</small><b aria-hidden="true">↗</b></a>
+      <a href="#collection"><span class="promo-icon" aria-hidden="true"><i class="fa-solid fa-snowflake"></i></span><strong>MADE FOR COLD</strong><small>Meet your winter uniform</small><b aria-hidden="true">↗</b></a>
+      <a href="#story"><span class="promo-icon" aria-hidden="true"><i class="fa-solid fa-leaf"></i></span><strong>BETTER MATERIALS</strong><small>Thoughtful by nature</small><b aria-hidden="true">↗</b></a>
+      <a href="#story"><span class="promo-icon" aria-hidden="true"><i class="fa-solid fa-feather-pointed"></i></span><strong>BETTER MATERIALS</strong><small>Thoughtful by nature</small><b aria-hidden="true">↗</b></a>
     </section>
 
 
@@ -114,14 +114,7 @@
       </div>
     </section>
 
-    <section class="newsletter" id="newsletter">
-      <div><p class="eyebrow">NOTES FROM THE COLD SIDE</p><h2>Stay in the <em>warm.</em></h2><p>New layers, field notes, and 10% off your first order. No noise.</p></div>
-      <form class="newsletter-form">
-        <label class="sr-only" for="newsletter-email">Email address</label>
-        <input id="newsletter-email" name="email" type="email" placeholder="Your email address" autocomplete="email" required>
-        <button type="submit" aria-label="Subscribe to newsletter">JOIN THE LIST <span>↗</span></button>
-        <p class="newsletter-status" role="status" aria-live="polite"></p>
-      </form>
-    </section>
+
+
   </main>
 @endsection

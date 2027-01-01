@@ -3,16 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#e9e5dc" />
+  <meta name="theme-color" content="#1b0d4f" />
   <title>@yield('title', 'OriLove — Winter Essentials')</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    (() => {
+      const fashionBlue = {
+        50: '#eaf0ff',
+        100: '#eaf0ff',
+        200: '#eaf0ff',
+        300: '#466ce1',
+        400: '#466ce1',
+        500: '#466ce1',
+        600: '#1b0d4f',
+        700: '#1b0d4f',
+        800: '#1b0d4f',
+        900: '#1b0d4f',
+        950: '#1b0d4f',
+      };
+      const colors = {};
+
+      ['blue', 'cyan', 'emerald', 'fuchsia', 'green', 'indigo', 'lime', 'orange', 'pink', 'purple', 'red', 'rose', 'sky', 'teal', 'violet', 'yellow', 'amber'].forEach((name) => {
+        colors[name] = fashionBlue;
+      });
+
+      tailwind.config = { theme: { extend: { colors } } };
+    })();
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}" />
   <link rel="stylesheet" href="{{ asset('assets/css/hero-rack.css') }}?v={{ filemtime(public_path('assets/css/hero-rack.css')) }}" />
+  <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}?v={{ filemtime(public_path('assets/css/theme.css')) }}" />
 </head>
-<body class="@yield('body-class', 'home-page')">
+<body class="storefront-theme @yield('body-class', 'home-page')">
   <div class="announcement">
     <span class="announcement-message"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Free Shipping on orders over <strong>৳2000</strong></span>
     <div class="announcement-links">
@@ -27,7 +52,7 @@
   </div>
   <header class="site-header">
     <a class="logo site-logo" href="{{ route('home') }}" aria-label="OriLove home">
-      <i class="fa-solid fa-hanger logo-hanger" aria-hidden="true"></i><span>OriLove</span>
+      <i class="fa-solid fa-shirt logo-hanger" aria-hidden="true"></i><span>OriLove</span>
     </a>
     <form class="nav-search" role="search" action="{{ route('shop') }}" method="get">
       <input type="search" name="q" placeholder="Search for products..." aria-label="Search products">

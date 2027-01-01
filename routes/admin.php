@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\AttributeController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\RackController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SupplierController;
@@ -30,6 +32,9 @@ Route::middleware(['auth', 'admin'])
         Route::get('media', [MediaController::class, 'index'])->middleware('can:media.view')->name('media.index');
         Route::post('media', [MediaController::class, 'store'])->middleware('can:media.create')->name('media.store');
         Route::delete('media', [MediaController::class, 'destroy'])->middleware('can:media.delete')->name('media.destroy');
+        Route::get('contact-messages', [ContactMessageController::class, 'index'])
+            ->middleware('can:contact_messages.view')
+            ->name('contact-messages.index');
         Route::resource('products', ProductController::class)
             ->middlewareFor(['index', 'show'], 'can:products.view')
             ->middlewareFor(['create', 'store'], 'can:products.create')
@@ -84,6 +89,9 @@ Route::middleware(['auth', 'admin'])
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])
             ->middleware('can:orders.edit')
             ->name('orders.status');
+        Route::get('reports', [ReportController::class, 'index'])
+            ->middleware('can:reports.view')
+            ->name('reports.index');
         Route::get('inventory', [InventoryController::class, 'index'])
             ->middleware('can:inventory.view')
             ->name('inventory.index');

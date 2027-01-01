@@ -22,8 +22,8 @@
         @if (filled($filters['start_date'] ?? null) || filled($filters['end_date'] ?? null))
           <a href="{{ route('admin.notifications.index') }}" class="h-10 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#686970] underline-offset-4 hover:bg-[#f7f7f8] hover:underline">Clear</a>
         @endif
-        @error('start_date')<p class="w-full text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
-        @error('end_date')<p class="w-full text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
+        @error('start_date')<p class="w-full text-xs font-medium text-blue-800">{{ $message }}</p>@enderror
+        @error('end_date')<p class="w-full text-xs font-medium text-blue-800">{{ $message }}</p>@enderror
       </form>
     </div>
 

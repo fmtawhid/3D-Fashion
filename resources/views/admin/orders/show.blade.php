@@ -52,7 +52,7 @@
               'confirmed', 'processing' => 'bg-sky-50 text-sky-700 ring-sky-200',
               'shipped' => 'bg-violet-50 text-violet-700 ring-violet-200',
               'delivered' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-              'cancelled', 'refunded' => 'bg-rose-50 text-rose-700 ring-rose-200',
+              'cancelled', 'refunded' => 'bg-blue-50 text-blue-900 ring-blue-200',
               default => 'bg-slate-50 text-slate-600 ring-slate-200',
             })
             <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset {{ $statusColor }}">{{ $order->status }}</span>

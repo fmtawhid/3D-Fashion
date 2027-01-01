@@ -32,8 +32,8 @@
         <button type="submit" class="inline-flex h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-700">
           <i class="fa-solid fa-filter text-xs" aria-hidden="true"></i>Apply
         </button>
-        @error('start_date')<p class="w-full text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
-        @error('end_date')<p class="w-full text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
+        @error('start_date')<p class="w-full text-xs font-medium text-blue-800">{{ $message }}</p>@enderror
+        @error('end_date')<p class="w-full text-xs font-medium text-blue-800">{{ $message }}</p>@enderror
       </form>
     </div>
 
@@ -87,7 +87,7 @@
         label="Stock retail value"
         value="৳{{ number_format($stockValue, 2) }}"
         icon="fa-sack-dollar"
-        tone="fuchsia"
+        tone="blue"
         :href="route('admin.inventory.index')"
         permission="inventory.view"
         detail="Stock × current selling price"
@@ -110,6 +110,85 @@
         permission="inventory.view"
         detail="At or below reorder level"
       />
+    </section>
+
+    <section class="mt-7 overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-soft" aria-labelledby="profit-summary-title">
+      <div class="border-b border-emerald-100 bg-gradient-to-r from-emerald-50 to-white px-5 py-4">
+        <div class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-emerald-700"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span>
+          <div>
+            <h2 id="profit-summary-title" class="text-base font-semibold text-emerald-950">Profit summary</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ $rangeLabel }} · after product and order discounts</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid gap-4 p-5 sm:grid-cols-3">
+        <div class="rounded-xl bg-slate-50 p-4">
+          <p class="text-sm font-medium text-slate-500">Sales with recorded buy cost</p>
+          <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900">৳{{ number_format($periodProfitSales, 2) }}</p>
+        </div>
+        <div class="rounded-xl bg-amber-50 p-4">
+          <p class="text-sm font-medium text-amber-800">Cost of goods sold (COGS)</p>
+          <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">৳{{ number_format($periodCostOfGoods, 2) }}</p>
+        </div>
+        <div class="rounded-xl bg-emerald-50 p-4">
+          <p class="text-sm font-medium text-emerald-800">Estimated gross profit</p>
+          <p class="mt-2 text-2xl font-bold tracking-tight {{ $periodGrossProfit < 0 ? 'text-blue-900' : 'text-emerald-950' }}">৳{{ number_format($periodGrossProfit, 2) }}</p>
+        </div>
+      </div>
+      <p class="px-5 pb-5 text-xs leading-6 text-slate-500">
+        Formula: discounted product sales − COGS. Buy cost is the weighted average of confirmed purchases up to {{ $endDate->format('M j, Y') }}, including purchase discounts. Tax, shipping, operating expenses, and pending, cancelled or refunded orders are excluded.
+      </p>
+      @if ($profitUncostedUnits > 0)
+        <p class="mx-5 mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+          {{ number_format($profitUncostedUnits) }} sold {{ $profitUncostedUnits === 1 ? 'unit has' : 'units have' }} no confirmed purchase cost recorded, so {{ $profitUncostedUnits === 1 ? 'it is' : 'they are' }} excluded from the profit totals.
+        </p>
+      @endif
+    </section>
+
+    <section class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft" aria-labelledby="product-profit-title">
+      <div class="border-b border-slate-200 px-5 py-4">
+        <h2 id="product-profit-title" class="text-base font-semibold text-slate-900">Sale price vs buy cost by product</h2>
+        <p class="mt-1 text-sm text-slate-500">Average sale price reflects item and order discounts for the selected period.</p>
+      </div>
+      @if ($productProfitRows->isEmpty())
+        <p class="px-5 py-10 text-center text-sm text-slate-500">No confirmed or fulfilled product sales in this date range.</p>
+      @else
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[720px] text-left text-sm">
+            <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th scope="col" class="px-5 py-3">Product</th>
+                <th scope="col" class="px-5 py-3 text-right">Units sold</th>
+                <th scope="col" class="px-5 py-3 text-right">Avg. sale price</th>
+                <th scope="col" class="px-5 py-3 text-right">Avg. buy cost</th>
+                <th scope="col" class="px-5 py-3 text-right">Gross profit</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @foreach ($productProfitRows as $row)
+                @php
+                  $soldUnits = (int) $row->costed_units + (int) $row->uncosted_units;
+                  $averageSalePrice = $soldUnits > 0 ? (float) $row->total_sales / $soldUnits : null;
+                  $rowGrossProfit = (float) $row->net_sales - (float) $row->cost_of_goods;
+                @endphp
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-5 py-3">
+                    <span class="font-semibold text-slate-800">{{ $row->product_name }}</span>
+                    <span class="mt-0.5 block text-xs text-slate-500">{{ $row->product_sku }}</span>
+                  </td>
+                  <td class="px-5 py-3 text-right text-slate-700">{{ number_format($soldUnits) }}</td>
+                  <td class="px-5 py-3 text-right text-slate-700">{{ $averageSalePrice === null ? '—' : '৳'.number_format($averageSalePrice, 2) }}</td>
+                  <td class="px-5 py-3 text-right text-slate-700">{{ $row->average_buy_price === null ? 'Not recorded' : '৳'.number_format((float) $row->average_buy_price, 2) }}</td>
+                  <td class="px-5 py-3 text-right font-semibold {{ $row->average_buy_price === null ? 'text-amber-700' : ($rowGrossProfit < 0 ? 'text-blue-900' : 'text-emerald-700') }}">
+                    {{ $row->average_buy_price === null ? 'Unavailable' : '৳'.number_format($rowGrossProfit, 2) }}
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @endif
     </section>
 
     <section class="mt-7 grid grid-cols-1 gap-5 xl:grid-cols-2" aria-label="Store charts">
@@ -178,7 +257,7 @@
                       'confirmed', 'processing' => 'bg-sky-50 text-sky-700 ring-sky-200',
                       'shipped' => 'bg-violet-50 text-violet-700 ring-violet-200',
                       'delivered' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-                      'cancelled', 'refunded' => 'bg-rose-50 text-rose-700 ring-rose-200',
+                      'cancelled', 'refunded' => 'bg-blue-50 text-blue-900 ring-blue-200',
                       default => 'bg-slate-50 text-slate-600 ring-slate-200',
                     };
                   @endphp
@@ -187,7 +266,7 @@
                       @can('orders.view')<a class="font-semibold text-sky-800 underline-offset-4 hover:underline" href="{{ route('admin.orders.show', $order) }}">{{ $order->order_number }}</a>@else<span class="font-semibold">{{ $order->order_number }}</span>@endcan
                       <span class="ml-2 text-xs text-[#85868d]">{{ $order->items_count }} items</span>
                     </td>
-                    <td class="px-5 py-3"><span class="inline-flex rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wide {{ $order->channel === 'pos' ? 'bg-fuchsia-50 text-fuchsia-700' : 'bg-cyan-50 text-cyan-700' }}">{{ $order->channel }}</span></td>
+                    <td class="px-5 py-3"><span class="inline-flex rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wide {{ $order->channel === 'pos' ? 'bg-blue-50 text-blue-900' : 'bg-cyan-50 text-cyan-700' }}">{{ $order->channel }}</span></td>
                     <td class="px-5 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset {{ $statusColor }}">{{ $order->status }}</span></td>
                     <td class="px-5 py-3 text-right font-semibold text-slate-800">৳{{ number_format((float) $order->total, 2) }}</td>
                   </tr>
@@ -211,7 +290,7 @@
               <thead class="bg-slate-50/80 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3">Product</th><th class="px-5 py-3">Warehouse</th><th class="px-5 py-3 text-right">Available</th></tr></thead>
               <tbody class="divide-y divide-[#f0f0f2]">
                 @foreach ($lowStockProducts as $product)
-                  <tr><td class="px-5 py-3"><span class="font-semibold text-slate-800">{{ $product->name }}</span><span class="block text-xs text-[#85868d]">{{ $product->sku }}</span></td><td class="px-5 py-3 text-[#686970]">{{ $product->warehouse_name }}</td><td class="px-5 py-3 text-right"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $product->quantity <= 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800' }}">{{ $product->quantity }} / {{ $product->reorder_level }}</span></td></tr>
+                  <tr><td class="px-5 py-3"><span class="font-semibold text-slate-800">{{ $product->name }}</span><span class="block text-xs text-[#85868d]">{{ $product->sku }}</span></td><td class="px-5 py-3 text-[#686970]">{{ $product->warehouse_name }}</td><td class="px-5 py-3 text-right"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $product->quantity <= 0 ? 'bg-blue-100 text-blue-900' : 'bg-amber-100 text-amber-800' }}">{{ $product->quantity }} / {{ $product->reorder_level }}</span></td></tr>
                 @endforeach
               </tbody>
             </table>

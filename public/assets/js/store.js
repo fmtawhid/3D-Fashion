@@ -19,7 +19,12 @@ function refreshWishlist() {
     const saved = wishlist.some((item) => (typeof item === 'string' ? item : item.id) === button.dataset.wishlistToggle);
     button.setAttribute('aria-pressed', String(saved));
     button.setAttribute('aria-label', `${saved ? 'Remove' : 'Add'} ${button.dataset.wishlistName || 'product'} ${saved ? 'from' : 'to'} wishlist`);
-    button.textContent = saved ? '♥' : '♡';
+    const icon = button.querySelector('i');
+    if (icon) {
+      icon.className = saved ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+    } else {
+      button.textContent = saved ? '♥' : '♡';
+    }
   });
 
   const grid = document.querySelector('#wishlist-grid');
@@ -32,14 +37,16 @@ function refreshWishlist() {
 
   products.forEach((product) => {
     const card = document.createElement('article');
-    card.className = 'product-card';
+    card.className = 'product-card fashion-product-card';
     const photo = document.createElement('div');
-    photo.className = 'product-photo bg-[#e9e5dc]';
+    photo.className = 'product-photo product-card-media';
     const imageLink = document.createElement('a');
+    imageLink.className = 'product-card-image';
     imageLink.href = product.url;
     const image = document.createElement('img');
     image.src = product.image;
     image.alt = product.name;
+    image.loading = 'lazy';
     imageLink.append(image);
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -48,20 +55,41 @@ function refreshWishlist() {
     remove.setAttribute('aria-pressed', 'true');
     remove.dataset.wishlistToggle = product.id;
     remove.dataset.wishlistName = product.name;
-    remove.textContent = '♥';
+    const heart = document.createElement('i');
+    heart.className = 'fa-solid fa-heart';
+    heart.setAttribute('aria-hidden', 'true');
+    remove.append(heart);
     photo.append(remove, imageLink);
 
     const meta = document.createElement('div');
-    meta.className = 'product-meta';
+    meta.className = 'product-meta product-card-meta';
+    const description = document.createElement('div');
+    description.className = 'product-card-description';
+    const brand = document.createElement('p');
+    brand.className = 'product-card-brand';
+    brand.textContent = 'OriLove';
     const title = document.createElement('h3');
     const link = document.createElement('a');
     link.href = product.url;
     link.textContent = product.name;
     title.append(link);
-    const price = document.createElement('b');
-    price.textContent = `$${Number(product.price).toFixed(2)}`;
-    meta.append(title, price);
-    card.append(photo, meta);
+    description.append(brand, title);
+    const price = document.createElement('div');
+    price.className = 'product-card-price';
+    const amount = document.createElement('strong');
+    amount.textContent = `৳${Number(product.price).toFixed(2)}`;
+    price.append(amount);
+    meta.append(description, price);
+
+    const actions = document.createElement('div');
+    actions.className = 'product-card-actions is-wishlist-card';
+    const details = document.createElement('a');
+    details.className = 'product-card-details';
+    details.href = product.url;
+    details.textContent = 'VIEW DETAILS';
+    actions.append(details);
+
+    card.append(photo, meta, actions);
     grid.append(card);
   });
 }

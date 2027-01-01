@@ -14,9 +14,8 @@
       'sky' => ['border-sky-100', 'from-white to-sky-50', 'text-sky-700', 'text-sky-950', 'bg-sky-100 text-sky-700', 'bg-sky-400'],
       'amber' => ['border-amber-100', 'from-white to-amber-50', 'text-amber-700', 'text-amber-950', 'bg-amber-100 text-amber-700', 'bg-amber-400'],
       'violet' => ['border-violet-100', 'from-white to-violet-50', 'text-violet-700', 'text-violet-950', 'bg-violet-100 text-violet-700', 'bg-violet-400'],
-      'rose' => ['border-rose-100', 'from-white to-rose-50', 'text-rose-700', 'text-rose-950', 'bg-rose-100 text-rose-700', 'bg-rose-400'],
+      'blue' => ['border-blue-100', 'from-white to-blue-50', 'text-blue-800', 'text-blue-950', 'bg-blue-100 text-blue-800', 'bg-blue-500'],
       'cyan' => ['border-cyan-100', 'from-white to-cyan-50', 'text-cyan-700', 'text-cyan-950', 'bg-cyan-100 text-cyan-700', 'bg-cyan-400'],
-      'fuchsia' => ['border-fuchsia-100', 'from-white to-fuchsia-50', 'text-fuchsia-700', 'text-fuchsia-950', 'bg-fuchsia-100 text-fuchsia-700', 'bg-fuchsia-400'],
       'orange' => ['border-orange-100', 'from-white to-orange-50', 'text-orange-700', 'text-orange-950', 'bg-orange-100 text-orange-700', 'bg-orange-400'],
   ];
   $colors = $tones[$tone] ?? $tones['emerald'];

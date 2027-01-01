@@ -78,19 +78,70 @@ class DashboardController extends Controller
             ->orderBy('status')
             ->pluck('total', 'status');
         $statusColors = [
-            'pending' => '#f59e0b',
-            'confirmed' => '#0ea5e9',
-            'processing' => '#6366f1',
-            'shipped' => '#8b5cf6',
-            'delivered' => '#10b981',
-            'cancelled' => '#f43f5e',
-            'refunded' => '#64748b',
+            'pending' => '#eaf0ff',
+            'confirmed' => '#466ce1',
+            'processing' => '#1b0d4f',
+            'shipped' => '#466ce1',
+            'delivered' => '#1b0d4f',
+            'cancelled' => '#eaf0ff',
+            'refunded' => '#466ce1',
         ];
         $orderStatusChart = [
             'labels' => $orderStatusCounts->keys()->map(fn (string $status): string => Str::headline($status))->all(),
             'values' => $orderStatusCounts->values()->map(fn ($total): int => (int) $total)->all(),
-            'colors' => $orderStatusCounts->keys()->map(fn (string $status): string => $statusColors[$status] ?? '#94a3b8')->all(),
+            'colors' => $orderStatusCounts->keys()->map(fn (string $status): string => $statusColors[$status] ?? '#466ce1')->all(),
         ];
+
+        $purchaseItemTotals = DB::table('purchase_items')
+            ->select('purchase_id')
+            ->selectRaw('SUM(line_total) as lines_total')
+            ->groupBy('purchase_id');
+        $averagePurchaseCosts = DB::table('purchase_items as cost_items')
+            ->join('purchases as purchase_headers', 'purchase_headers.id', '=', 'cost_items.purchase_id')
+            ->joinSub($purchaseItemTotals, 'purchase_totals', function ($join): void {
+                $join->on('purchase_totals.purchase_id', '=', 'purchase_headers.id');
+            })
+            ->where('purchase_headers.status', 'confirmed')
+            ->whereDate('purchase_headers.purchased_at', '<=', $endDate->toDateString())
+            ->groupBy('cost_items.product_id')
+            ->select('cost_items.product_id')
+            ->selectRaw(
+                'SUM(cost_items.line_total - CASE WHEN purchase_totals.lines_total > 0 THEN purchase_headers.discount * cost_items.line_total / purchase_totals.lines_total ELSE 0 END) / NULLIF(SUM(cost_items.quantity), 0) as average_unit_cost',
+            );
+        $discountedItemSales = 'sales_items.line_total - CASE WHEN orders.subtotal > 0 THEN orders.discount * sales_items.line_total / orders.subtotal ELSE 0 END';
+        $productProfitRows = DB::table('order_items as sales_items')
+            ->join('orders', 'orders.id', '=', 'sales_items.order_id')
+            ->leftJoinSub($averagePurchaseCosts, 'product_costs', function ($join): void {
+                $join->on('product_costs.product_id', '=', 'sales_items.product_id');
+            })
+            ->whereBetween('orders.created_at', [$startDate, $endDate])
+            ->whereIn('orders.status', ['confirmed', 'processing', 'shipped', 'delivered'])
+            ->groupBy('sales_items.product_id', 'sales_items.product_name', 'sales_items.product_sku')
+            ->orderBy('sales_items.product_name')
+            ->select([
+                'sales_items.product_id',
+                'sales_items.product_name',
+                'sales_items.product_sku',
+            ])
+            ->selectRaw('MAX(product_costs.average_unit_cost) as average_buy_price')
+            ->selectRaw(
+                'SUM(CASE WHEN product_costs.average_unit_cost IS NOT NULL THEN sales_items.quantity ELSE 0 END) as costed_units',
+            )
+            ->selectRaw(
+                'SUM(CASE WHEN product_costs.average_unit_cost IS NULL THEN sales_items.quantity ELSE 0 END) as uncosted_units',
+            )
+            ->selectRaw('SUM('.$discountedItemSales.') as total_sales')
+            ->selectRaw(
+                'SUM(CASE WHEN product_costs.average_unit_cost IS NOT NULL THEN '.$discountedItemSales.' ELSE 0 END) as net_sales',
+            )
+            ->selectRaw(
+                'SUM(CASE WHEN product_costs.average_unit_cost IS NOT NULL THEN sales_items.quantity * product_costs.average_unit_cost ELSE 0 END) as cost_of_goods',
+            )
+            ->get();
+        $periodProfitSales = (float) $productProfitRows->sum(fn ($row): float => (float) $row->net_sales);
+        $periodCostOfGoods = (float) $productProfitRows->sum(fn ($row): float => (float) $row->cost_of_goods);
+        $periodGrossProfit = round($periodProfitSales - $periodCostOfGoods, 2);
+        $profitUncostedUnits = (int) $productProfitRows->sum(fn ($row): int => (int) $row->uncosted_units);
 
         $inventorySummary = DB::table('product_warehouse')
             ->join('products', 'products.id', '=', 'product_warehouse.product_id')
@@ -145,6 +196,11 @@ class DashboardController extends Controller
             'salesTrend' => ['labels' => $chartLabels, 'values' => $salesValues],
             'ordersTrend' => ['labels' => $chartLabels, 'values' => $orderValues],
             'orderStatusChart' => $orderStatusChart,
+            'productProfitRows' => $productProfitRows,
+            'periodProfitSales' => round($periodProfitSales, 2),
+            'periodCostOfGoods' => round($periodCostOfGoods, 2),
+            'periodGrossProfit' => $periodGrossProfit,
+            'profitUncostedUnits' => $profitUncostedUnits,
             'stockByCategory' => $stockByCategory,
             'pendingOrders' => $pendingOrders,
             'activeProducts' => $activeProducts,

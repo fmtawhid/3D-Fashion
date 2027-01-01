@@ -4,12 +4,25 @@
     'showRating' => false,
 ])
 
-@php($image = $product->images->firstWhere('is_primary', true) ?? $product->images->first())
+@php
+    $image = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+    $currentPrice = (float) $product->currentPrice();
+    $regularPrice = (float) $product->regular_price;
+    $discountPercent = $regularPrice > $currentPrice
+        ? (int) round((($regularPrice - $currentPrice) / $regularPrice) * 100)
+        : null;
+    $rating = $product->approved_reviews_avg_rating ?? $product->reviews_avg_rating;
+    $ratingCount = $product->approved_reviews_count ?? $product->reviews_count;
+@endphp
 
-<article class="product-card">
-  <div class="product-photo bg-[#e9e5dc]">
-    @if ($badge || $product->is_featured)
-      <span class="product-tag">{{ $badge ?? 'FEATURED' }}</span>
+<article class="product-card fashion-product-card">
+  <div class="product-photo product-card-media">
+    @if ($badge)
+      <span class="product-card-badge">{{ $badge }}</span>
+    @elseif ($discountPercent)
+      <span class="product-card-badge product-card-badge-sale">{{ $discountPercent }}% OFF</span>
+    @elseif ($product->is_featured)
+      <span class="product-card-badge">FEATURED</span>
     @endif
     <button
       class="wishlist-toggle"
@@ -21,35 +34,50 @@
       data-wishlist-url="{{ route('products.show', $product->slug) }}"
       data-wishlist-image="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}"
       data-wishlist-price="{{ $product->currentPrice() }}"
-    >♡</button>
-    <a href="{{ route('products.show', $product->slug) }}">
-      <img src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}" alt="{{ $product->name }}" loading="lazy">
+    ><i class="fa-regular fa-heart" aria-hidden="true"></i></button>
+    <a class="product-card-image" href="{{ route('products.show', $product->slug) }}">
+      <img
+        src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}"
+        alt="{{ $product->name }}"
+        loading="lazy"
+      >
     </a>
   </div>
-  <div class="product-meta">
-    <div>
+
+  <div class="product-meta product-card-meta">
+    <div class="product-card-description">
+      <p class="product-card-brand">{{ $product->brand ?: ($product->category?->title ?? 'OriLove') }}</p>
       <h3><a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a></h3>
-      <p>{{ $product->brand ?: ($product->category?->title ?? 'OriLove') }}</p>
-      @if ($showRating)
-        <p>★ {{ number_format((float) $product->reviews_avg_rating, 1) }} ({{ $product->reviews_count }})</p>
+      @if ($showRating && $rating !== null)
+        <p class="product-card-rating">
+          <i class="fa-solid fa-star" aria-hidden="true"></i>
+          {{ number_format((float) $rating, 1) }}
+          @if ($ratingCount !== null)<span>({{ number_format((int) $ratingCount) }})</span>@endif
+        </p>
       @endif
     </div>
-    <b>৳{{ number_format((float) $product->currentPrice(), 2) }}</b>
+    <div class="product-card-price">
+      <strong>৳{{ number_format($currentPrice, 2) }}</strong>
+      @if ($discountPercent)
+        <del>৳{{ number_format($regularPrice, 2) }}</del>
+      @endif
+    </div>
   </div>
-  <div class="grid grid-cols-2 gap-2 pb-4">
-    <a class="flex min-h-[44px] items-center justify-center gap-2 border border-black/20 px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{{ route('products.show', $product->slug) }}">
-      VIEW DETAILS <span aria-hidden="true">↗</span>
+
+  <div class="product-card-actions">
+    <a class="product-card-details" href="{{ route('products.show', $product->slug) }}">
+      VIEW DETAILS <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
     </a>
     @if ($product->attributeValues->isNotEmpty())
-      <a class="flex min-h-[44px] items-center justify-center border border-[#d8ff76] bg-[#d8ff76] px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:border-black hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{{ route('products.show', $product->slug) }}">
-        CHOOSE OPTIONS
+      <a class="product-card-primary" href="{{ route('products.show', $product->slug) }}">
+        CHOOSE OPTIONS <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
       </a>
     @else
-      <form action="{{ route('cart.items.store', $product) }}" method="POST" class="h-full">
+      <form action="{{ route('cart.items.store', $product) }}" method="POST">
         @csrf
         <input type="hidden" name="quantity" value="1">
-        <button class="flex h-full min-h-[44px] w-full items-center justify-center border border-[#d8ff76] bg-[#d8ff76] px-2 py-3 text-center text-[9px] font-semibold tracking-widest transition hover:border-black hover:bg-black hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" type="submit" aria-label="Add {{ $product->name }} to cart">
-          ADD TO CART
+        <button class="product-card-primary" type="submit" aria-label="Add {{ $product->name }} to cart">
+          ADD TO BAG <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
         </button>
       </form>
     @endif

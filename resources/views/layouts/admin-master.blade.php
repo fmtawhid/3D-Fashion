@@ -11,15 +11,44 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
-          colors: { ink: '#25262b', muted: '#737783', line: '#e9e9ed', brand: '#3e9d52' },
-          boxShadow: { soft: '0 2px 8px rgba(20,20,30,.045)', float: '0 10px 25px rgba(25,25,35,.12)' }
-        }
+    (() => {
+      const isRackPage = {{ Illuminate\Support\Js::from(request()->routeIs('admin.racks.*')) }};
+      const fashionBlue = {
+        50: '#eaf0ff',
+        100: '#eaf0ff',
+        200: '#eaf0ff',
+        300: '#466ce1',
+        400: '#466ce1',
+        500: '#466ce1',
+        600: '#1b0d4f',
+        700: '#1b0d4f',
+        800: '#1b0d4f',
+        900: '#1b0d4f',
+        950: '#1b0d4f',
+      };
+      const colors = {
+        ink: isRackPage ? '#25262b' : '#1b0d4f',
+        muted: '#737783',
+        line: isRackPage ? '#e9e9ed' : '#dce4ff',
+        brand: isRackPage ? '#3e9d52' : '#1b0d4f',
+      };
+
+      if (!isRackPage) {
+        ['blue', 'cyan', 'emerald', 'fuchsia', 'green', 'indigo', 'lime', 'orange', 'pink', 'purple', 'red', 'rose', 'sky', 'teal', 'violet', 'yellow', 'amber'].forEach((name) => {
+          colors[name] = fashionBlue;
+        });
       }
-    }
+
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+            colors,
+            boxShadow: { soft: '0 2px 8px rgba(20,20,30,.045)', float: '0 10px 25px rgba(25,25,35,.12)' }
+          }
+        }
+      };
+    })();
   </script>
   <style>
     * { box-sizing: border-box; }
@@ -27,6 +56,8 @@
     .nav-link { transition: .2s ease; }
     .nav-link:hover { background: #f3f4f6; color: #25262b; }
     .nav-link.active { background: linear-gradient(135deg,#36373e,#24252a); color: white; box-shadow: inset 3px 0 #45a45a, 0 5px 12px rgba(20,20,25,.14); }
+    body.admin-theme .nav-link.active { background: linear-gradient(135deg,#1b0d4f,#466ce1); box-shadow: inset 3px 0 #eaf0ff, 0 5px 12px rgba(27,13,79,.18); }
+    body.admin-theme { background: #f4f6ff; color: #1b0d4f; }
     .nav-link.active i { color: white; }
     .nav-group > summary { list-style: none; cursor: pointer; }
     .nav-group > summary::-webkit-details-marker { display: none; }
@@ -48,8 +79,9 @@
     .icon-tile { box-shadow: 0 7px 14px rgba(0,0,0,.18); }
     @media (max-width: 1023px) { .sidebar { transform: translateX(-100%); transition: transform .25s ease; } .sidebar.open { transform: translateX(0); } .scrim.show { display:block; } }
   </style>
+  <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}?v={{ filemtime(public_path('assets/css/theme.css')) }}" />
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen {{ request()->routeIs('admin.racks.*') ? 'rack-theme-exempt' : 'admin-theme' }}">
   <div id="scrim" class="scrim hidden fixed inset-0 z-30 bg-black/35 lg:hidden" onclick="toggleSidebar()"></div>
 
   <!-- Sidebar -->
@@ -71,7 +103,10 @@
         <a href="{{ route('admin.media.index') }}" class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-photo-film w-[18px] text-center text-violet-500" aria-hidden="true"></i>Media library</a>
       @endcan
       @can('articles.view')
-        <a href="{{ route('admin.articles.index') }}" class="nav-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-newspaper w-[18px] text-center text-rose-500" aria-hidden="true"></i>Articles</a>
+        <a href="{{ route('admin.articles.index') }}" class="nav-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-newspaper w-[18px] text-center text-blue-700" aria-hidden="true"></i>Articles</a>
+      @endcan
+      @can('contact_messages.view')
+        <a href="{{ route('admin.contact-messages.index') }}" class="nav-link {{ request()->routeIs('admin.contact-messages.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-envelope-open-text w-[18px] text-center text-emerald-600" aria-hidden="true"></i>Contact messages</a>
       @endcan
       @if (auth()->user()->can('products.view') || auth()->user()->can('racks.view') || auth()->user()->can('reviews.view') || auth()->user()->can('categories.view') || auth()->user()->can('attributes.view'))
       <details class="nav-group" @if (request()->routeIs('admin.products.*') || request()->routeIs('admin.racks.*') || request()->routeIs('admin.reviews.*') || request()->routeIs('admin.categories.*') || request()->routeIs('admin.attributes.*')) open @endif>
@@ -141,6 +176,9 @@
         </details>
       @endif
       
+      @can('reports.view')
+        <a href="{{ route('admin.reports.index') }}" class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-chart-pie w-[18px] text-center text-emerald-600" aria-hidden="true"></i>Reports</a>
+      @endcan
       @can('orders.view')
       <a href="{{ route('admin.orders.index') }}" class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-receipt w-[18px] text-center text-sky-600" aria-hidden="true"></i>Orders</a>
       @endcan
@@ -148,13 +186,13 @@
       <a href="{{ route('admin.reviews.index') }}" class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-star w-[18px] text-center text-amber-500" aria-hidden="true"></i>Reviews</a>
       @endcan
       @can('notifications.view')
-      <a href="{{ route('admin.notifications.index') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-bell w-[18px] text-center text-rose-500" aria-hidden="true"></i>Notifications</a>
+      <a href="{{ route('admin.notifications.index') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-bell w-[18px] text-center text-blue-700" aria-hidden="true"></i>Notifications</a>
       @endcan
       @can('coupons.view')
-      <a href="{{ route('admin.coupons.index') }}" class="nav-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-ticket w-[18px] text-center text-pink-500" aria-hidden="true"></i>Coupons</a>
+      <a href="{{ route('admin.coupons.index') }}" class="nav-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-ticket w-[18px] text-center text-blue-700" aria-hidden="true"></i>Coupons</a>
       @endcan
       @can('pos.view')
-      <a href="{{ route('admin.pos.index') }}" class="nav-link {{ request()->routeIs('admin.pos.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-cash-register w-[18px] text-center text-rose-500" aria-hidden="true"></i>Point of sale</a>
+      <a href="{{ route('admin.pos.index') }}" class="nav-link {{ request()->routeIs('admin.pos.*') ? 'active' : '' }} flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-[#34353a]"><i class="fa-solid fa-cash-register w-[18px] text-center text-blue-700" aria-hidden="true"></i>Point of sale</a>
       @endcan
       @if (auth()->user()->can('inventory.view') || auth()->user()->can('warehouses.view') || auth()->user()->can('purchases.view'))
       <details class="nav-group" @if (request()->routeIs('admin.inventory.*') || request()->routeIs('admin.warehouses.*') || request()->routeIs('admin.purchases.*')) open @endif>
@@ -219,7 +257,7 @@
           >
             <i class="fa-solid fa-bell" aria-hidden="true"></i>
             @if ($adminUnreadNotificationCount > 0)
-              <span class="absolute -right-1 -top-1 min-w-5 rounded-full bg-[#e34b6d] px-1 text-center text-[10px] font-bold leading-5 text-white" aria-label="{{ $adminUnreadNotificationCount }} unread notifications">{{ $adminUnreadNotificationCount > 99 ? '99+' : $adminUnreadNotificationCount }}</span>
+              <span class="absolute -right-1 -top-1 min-w-5 rounded-full bg-[#1e3a8a] px-1 text-center text-[10px] font-bold leading-5 text-white" aria-label="{{ $adminUnreadNotificationCount }} unread notifications">{{ $adminUnreadNotificationCount > 99 ? '99+' : $adminUnreadNotificationCount }}</span>
             @endif
           </button>
           <section id="notification-menu" class="notification-menu absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[#e7e7ea] bg-white shadow-float" aria-label="Recent notifications">
@@ -270,7 +308,7 @@
                 <a href="{{ route('admin.notifications.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[#55565d] hover:bg-[#f7f7f8] hover:text-[#25262b]">
                   <i class="fa-solid fa-bell w-4 text-center text-[#85868d]" aria-hidden="true"></i>Notifications
                   @if ($adminUnreadNotificationCount > 0)
-                    <span class="ml-auto rounded-full bg-[#fff0f4] px-2 py-0.5 text-xs font-semibold text-[#d83e70]">{{ $adminUnreadNotificationCount > 99 ? '99+' : $adminUnreadNotificationCount }}</span>
+                    <span class="ml-auto rounded-full bg-[#eff6ff] px-2 py-0.5 text-xs font-semibold text-[#1e3a8a]">{{ $adminUnreadNotificationCount > 99 ? '99+' : $adminUnreadNotificationCount }}</span>
                   @endif
                 </a>
               @endcan
@@ -287,7 +325,7 @@
             </nav>
             <form method="POST" action="{{ route('logout') }}" class="border-t border-[#f0f0f2] p-2">
               @csrf
-              <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#d83e70] hover:bg-pink-50">
+              <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#1e3a8a] hover:bg-blue-50">
                 <i class="fa-solid fa-right-from-bracket w-4 text-center" aria-hidden="true"></i>Log out
               </button>
             </form>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
@@ -17,6 +18,9 @@ Route::get('/articles/{article:slug}', [PageController::class, 'article'])->name
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::post('/contact', [ContactMessageController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('contact.store');
 Route::get('/account', [PageController::class, 'account'])->name('account');
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
 Route::post('/cart/items/{product}', [CartController::class, 'add'])->name('cart.items.store');

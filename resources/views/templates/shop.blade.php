@@ -76,8 +76,8 @@
           <strong>Track your order</strong>
           <span>See the latest delivery status.</span>
           <svg class="shop-track-map" viewBox="0 0 280 88" aria-hidden="true">
-            <path d="M0 22h52l18 19h48l19-24h42l18 20h83M-5 72h56l22-18h43l22 16h52l27-23h73M32 0l17 25-8 21 20 24-5 22M170-5l-13 22 17 20-10 18 12 27M242-5l-11 20 15 18-13 19 14 21" fill="none" stroke="#d7dce5" stroke-width="3"/>
-            <path d="M35 64c35-3 32-32 73-25s37 23 68 13 40-28 73-14" fill="none" stroke="#7296ed" stroke-linecap="round" stroke-width="4"/>
+            <path d="M0 22h52l18 19h48l19-24h42l18 20h83M-5 72h56l22-18h43l22 16h52l27-23h73M32 0l17 25-8 21 20 24-5 22M170-5l-13 22 17 20-10 18 12 27M242-5l-11 20 15 18-13 19 14 21" fill="none" stroke="#eaf0ff" stroke-width="3"/>
+            <path d="M35 64c35-3 32-32 73-25s37 23 68 13 40-28 73-14" fill="none" stroke="#466ce1" stroke-linecap="round" stroke-width="4"/>
             <circle cx="35" cy="64" r="6" fill="#466ce1"/><circle cx="249" cy="38" r="6" fill="#466ce1"/>
           </svg>
           <span class="shop-track-link">Track order <span aria-hidden="true">↗</span></span>
@@ -153,61 +153,7 @@
         @else
           <div class="product-grid shop-product-grid" id="new-arrivals">
             @foreach ($products as $product)
-              @php($image = $product->images->firstWhere('is_primary', true) ?? $product->images->first())
-              <article class="product-card shop-product-card">
-                <div class="product-photo shop-product-photo">
-                  @if ($product->sale_price !== null && (float) $product->regular_price > 0)
-                    @php($discountPercent = (int) round((((float) $product->regular_price - (float) $product->sale_price) / (float) $product->regular_price) * 100))
-                    @if ($discountPercent > 0)<span class="shop-discount-badge">{{ $discountPercent }}% OFF</span>@endif
-                  @elseif ($product->is_featured)
-                    <span class="shop-discount-badge shop-featured-badge">FEATURED</span>
-                  @endif
-                  <button
-                    class="wishlist-toggle"
-                    type="button"
-                    aria-label="Add {{ $product->name }} to wishlist"
-                    aria-pressed="false"
-                    data-wishlist-toggle="{{ $product->slug }}"
-                    data-wishlist-name="{{ $product->name }}"
-                    data-wishlist-url="{{ route('products.show', $product->slug) }}"
-                    data-wishlist-image="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}"
-                    data-wishlist-price="{{ $product->currentPrice() }}"
-                  >♡</button>
-                  <a href="{{ route('products.show', $product->slug) }}">
-                    <img
-                      class="!object-contain !mix-blend-normal"
-                      src="{{ $image ? Illuminate\Support\Facades\Storage::disk('public')->url($image->path) : asset('assets/img/front.png') }}"
-                      alt="{{ $product->name }}"
-                      loading="lazy"
-                    >
-                  </a>
-                </div>
-                <div class="shop-product-meta">
-                  <div class="shop-product-category">{{ $product->category->title }}</div>
-                  <div class="shop-product-title-row">
-                    <h2><a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a></h2>
-                    @if ($product->approved_reviews_avg_rating !== null)
-                      <span class="shop-product-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format((float) $product->approved_reviews_avg_rating, 1) }}</span>
-                    @endif
-                  </div>
-                  <div class="shop-product-price">
-                    <strong>৳{{ number_format((float) $product->currentPrice(), 2) }}</strong>
-                    @if ($product->sale_price !== null)<del>৳{{ number_format((float) $product->regular_price, 2) }}</del>@endif
-                  </div>
-                </div>
-                <div class="shop-product-actions">
-                  <a href="{{ route('products.show', $product->slug) }}">View details</a>
-                  @if ($product->attributeValues->isNotEmpty())
-                    <a class="shop-product-primary" href="{{ route('products.show', $product->slug) }}">Choose options</a>
-                  @else
-                    <form action="{{ route('cart.items.store', $product) }}" method="POST">
-                      @csrf
-                      <input type="hidden" name="quantity" value="1">
-                      <button class="shop-product-primary" type="submit" aria-label="Add {{ $product->name }} to cart">Add to bag</button>
-                    </form>
-                  @endif
-                </div>
-              </article>
+              <x-product-card :product="$product" :show-rating="true" />
             @endforeach
           </div>
           <div class="shop-pagination">{{ $products->links() }}</div>
