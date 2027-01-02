@@ -21,7 +21,7 @@
 }
 
 .hero-product {
-  width: min(94vw, 1120px);
+  width: min(94vw);
   height: 390px;
   display: flex;
   align-items: flex-end;
@@ -33,8 +33,8 @@
   position: absolute;
   z-index: 2;
   top: 24px;
-  left: 2%;
-  width: 96%;
+  left: 0%;
+  width: 100%;
   height: 9px;
   border: 1px solid #5d625c;
   border-radius: 20px;
@@ -69,7 +69,7 @@
   gap: clamp(12px, 1.5vw, 20px);
   width: 100%;
   min-width: 100%;
-  height: 100%;
+  height: 80%;
 }
 
 .jacket {
